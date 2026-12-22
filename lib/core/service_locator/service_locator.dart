@@ -1,0 +1,15 @@
+import 'package:aleman/core/local_storage/local_storage.dart';
+import 'package:aleman/main.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+
+import '../extensions/extensions.dart';
+
+import 'package:get_it/get_it.dart';
+
+import '../helpers/helpers.dart';
+import '../http/http.dart';
+import '../permissions/permissions.dart';
+
+part 'shared_service_locator/shared_service_locator.dart';

@@ -1,0 +1,82 @@
+part of 'permissions.dart';
+
+/// مصدر الحقيقة الوحيد لصلاحيات المستخدم الحالي ودوره.
+///
+/// الشاشات والـ widgets بتسأل الكلاس ده بدل ما تقرا الـ cache بنفسها.
+/// بيتسجّل كـ `registerLazySingleton` في الـ service locator.
+class PermissionsService {
+  PermissionsService();
+
+  Set<String> _permissions = const {};
+  String? _role;
+
+  /// الصلاحيات المحمّلة حالياً (نسخة للقراءة بس).
+  Set<String> get permissions => Set.unmodifiable(_permissions);
+
+  String? get role => _role;
+
+  /// بتحمّل الصلاحيات والدور بعد تسجيل الدخول أو من الكاش عند الإقلاع.
+  void load({Iterable<String>? permissions, String? role}) {
+    _permissions = {...?permissions};
+    _role = role;
+  }
+
+  /// بتفضّي كل حاجة عند تسجيل الخروج.
+  void clear() {
+    _permissions = const {};
+    _role = null;
+  }
+
+  /// بتقرا الصلاحيات والدور من الـ JSON المخزّن للمستخدم.
+  ///
+  /// بتقبل `permissions` كـ ليستة strings، و`role` أو `userType` للدور.
+  void loadFromUserJson(Map<String, dynamic>? user) {
+    if (user == null) {
+      clear();
+      return;
+    }
+
+    final rawPermissions = user['permissions'];
+    final parsed = rawPermissions is List
+        ? rawPermissions.map((e) => e.toString()).where((e) => e.isNotEmpty)
+        : const <String>[];
+
+    load(
+      permissions: parsed,
+      role: (user['role'] ?? user['userType'])?.toString(),
+    );
+  }
+
+  /// عنده الصلاحية دي؟
+  bool has(String permission) => _permissions.contains(permission);
+
+  /// عنده أي واحدة من الصلاحيات دي؟
+  bool hasAny(Iterable<String> permissions) => permissions.any(has);
+
+  /// عنده كل الصلاحيات دي؟
+  bool hasAll(Iterable<String> permissions) => permissions.every(has);
+
+  bool get isRepresentative => _role == AppRoles.representative;
+
+  bool get isAdmin => _role == AppRoles.admin;
+
+  // ─── اختصارات موديول العملاء ──────────────────────────────
+
+  /// يقدر يشوف ليستة العملاء وتفاصيلهم.
+  ///
+  /// `FullAccess` بتتضمن `View` ضمنياً.
+  bool get canViewClients =>
+      has(AppPermissions.clientsView) || canManageClients;
+
+  /// يقدر يضيف ويعدّل ويحذف ويغيّر كلمة المرور ويفعّل/يعطّل.
+  bool get canManageClients => has(AppPermissions.clientsFullAccess);
+
+  /// القائمة السوداء مش بتتفلتر للمندوب على السيرفر، فبتتخفي عنه.
+  bool get canViewBlacklist => canViewClients && !isRepresentative;
+
+  /// `purchasePrice` (تكلفة العقد) بتتعرض للأدمن بس.
+  bool get canViewPurchasePrice => !isRepresentative;
+
+  /// فلاتر المندوب في شاشة عقود العميل بتتعرض للأدمن بس.
+  bool get canFilterByRepresentative => !isRepresentative;
+}
