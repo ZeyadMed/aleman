@@ -14,6 +14,7 @@ import 'package:aleman/features/contracts/presentation/screens/contract_form/pre
 import 'package:aleman/features/contracts/presentation/screens/contracts_list/data/contracts_list_data_source.dart';
 import 'package:aleman/features/contracts/presentation/screens/contracts_list/presentation/logic/contracts_list_bloc.dart';
 import 'package:aleman/features/contracts/presentation/shared/logic/contract_lookups_bloc.dart';
+import 'package:aleman/core/session/session_manager.dart';
 import 'package:get_it/get_it.dart';
 
 /// موديول العقود (المبيعات) والتحصيل وطلبات العملاء.
@@ -34,6 +35,11 @@ class ContractsServiceLocator {
     getIt.registerLazySingleton<ContractLookupsDataSource>(
       () => ContractLookupsDataSourceImpl(getIt()),
     );
+    // الخزن والمناديب بتختلف من مستخدم للتاني (والدخول بحساب مندوب بيغيّر
+    // المستخدم من غير logout)، فالكاش بيتمسح مع أي تغيير.
+    getIt<SessionManager>().userChanges.listen(
+          (_) => getIt<ContractLookupsDataSource>().clearCache(),
+        );
     getIt.registerLazySingleton<ContractsListDataSource>(
       () => ContractsListDataSourceImpl(getIt()),
     );

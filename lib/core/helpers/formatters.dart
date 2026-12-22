@@ -68,6 +68,29 @@ abstract final class AppFormat {
   static String dateTime(DateTime? value) =>
       value == null ? '-' : _dateTime.format(value);
 
+  static final DateFormat _time = DateFormat('hh:mm a', 'en');
+
+  /// الوقت بس بالتوقيت المحلي: `12:30 PM`.
+  static String time(DateTime? value) =>
+      value == null ? '-' : _time.format(value.toLocal());
+
+  /// وقت نسبي: "الآن"، "منذ 5 دقائق"، "منذ ساعتين"، "منذ 3 أيام". بعد شهر
+  /// بيرجع التاريخ العادي.
+  ///
+  /// الـ API بيرجع التواريخ من غير timezone، فبتتقارن بالوقت المحلي زي
+  /// ما هي.
+  static String relative(DateTime? value, {DateTime? now}) {
+    if (value == null) return '-';
+    final diff = (now ?? DateTime.now()).difference(value);
+    if (diff.inMinutes < 1) return 'common.ago_now'.tr();
+    if (diff.inMinutes < 60) {
+      return 'common.ago_minutes'.plural(diff.inMinutes);
+    }
+    if (diff.inHours < 24) return 'common.ago_hours'.plural(diff.inHours);
+    if (diff.inDays < 30) return 'common.ago_days'.plural(diff.inDays);
+    return date(value);
+  }
+
   // ─── صيغ الـ API (مش للعرض) ─────────────────────────────────
 
   /// `DateOnly` في الـ API: `2026-12-22`.

@@ -19,6 +19,10 @@ abstract interface class AuthDataSource {
 
   /// بيلغي الـ refresh token على السيرفر.
   Future<Either<Failure, Null>> logout({required String refreshToken});
+
+  /// `POST app-users/{userId}/impersonate` — توكن مؤقت (120 دقيقة) بهوية
+  /// المندوب، من غير refresh token. [userId] = `appUser.id` (GUID).
+  Future<Either<Failure, AuthSession>> impersonate({required String userId});
 }
 
 class AuthDataSourceImpl implements AuthDataSource {
@@ -75,5 +79,26 @@ class AuthDataSourceImpl implements AuthDataSource {
       skipAuthRefresh: true,
     );
     return result.fold((fail) => Left(fail), (_) => const Right(null));
+  }
+
+  @override
+  Future<Either<Failure, AuthSession>> impersonate({
+    required String userId,
+  }) async {
+    final result = await genericDataSource.postData<AuthSession>(
+      endpoint: Endpoints.appUserImpersonate(userId),
+      fromJson: (json) => AuthSession.fromJson(
+        json is Map ? Map<String, dynamic>.from(json) : const {},
+      ),
+    );
+
+    return result.fold(
+      (fail) => Left(fail),
+      (session) => session.isValid
+          ? Right(session)
+          : Left(
+              ParsingFailure(message: 'Impersonation response has no token'),
+            ),
+    );
   }
 }

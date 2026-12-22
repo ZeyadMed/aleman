@@ -1,3 +1,5 @@
+import 'package:aleman/features/app_users/presentation/screens/app_user_form/presentation/screen/app_user_form_screen.dart';
+import 'package:aleman/features/app_users/presentation/screens/app_users_list/presentation/screen/app_users_list_screen.dart';
 import 'package:aleman/features/auth/presentation/screens/login/presentation/screen/login_screen.dart';
 import 'package:aleman/features/clients/models/client_details_model.dart';
 import 'package:aleman/features/clients/presentation/screens/blacklist/presentation/screen/blacklist_screen.dart';
@@ -14,10 +16,17 @@ import 'package:aleman/features/contracts/presentation/screens/contracts_list/pr
 import 'package:aleman/features/home/presentation/screens/balance_check/presentation/screen/balance_check_screen.dart';
 import 'package:aleman/features/home/presentation/screens/due_installments/presentation/screen/due_installments_screen.dart';
 import 'package:aleman/features/home/presentation/screens/home/presentation/screen/home_screen.dart';
+import 'package:aleman/features/representatives/models/representative_model.dart';
+import 'package:aleman/features/representatives/presentation/screens/commission_payouts/presentation/screen/commission_payouts_screen.dart';
+import 'package:aleman/features/representatives/presentation/screens/representative_details/presentation/screen/representative_details_screen.dart';
+import 'package:aleman/features/representatives/presentation/screens/representative_form/presentation/screen/representative_form_screen.dart';
+import 'package:aleman/features/representatives/presentation/screens/representative_requests/presentation/screen/representative_requests_screen.dart';
+import 'package:aleman/features/representatives/presentation/screens/representative_statement/presentation/screen/representative_statement_screen.dart';
+import 'package:aleman/features/representatives/presentation/screens/representative_treasuries/presentation/screen/representative_treasuries_screen.dart';
+import 'package:aleman/features/representatives/presentation/screens/representatives_list/presentation/screen/representatives_list_screen.dart';
 import 'package:aleman/features/splash/splash_screen.dart';
 import 'package:aleman/main.dart';
 import 'package:go_router/go_router.dart';
-
 
 abstract class AppRouter {
   // ─── Routes ──────────────────────────────────────────────────
@@ -85,19 +94,52 @@ abstract class AppRouter {
 
   /// شاشة التحصيل، و[amount] بيتعبّى مسبقاً (قيمة القسط القادم).
   static String contractCollectPath(int id, {num? amount}) => _withQuery(
-        '/contracts/$id/collect',
-        {if (amount != null) 'amount': '$amount'},
-      );
+    '/contracts/$id/collect',
+    {if (amount != null) 'amount': '$amount'},
+  );
 
   /// تعديل دفعة — [voucherId] = `payments[].id` في تفاصيل العقد.
   static String contractPaymentEditPath(int id, int voucherId) =>
       '/contracts/$id/payments/$voucherId/edit';
 
+  // ─── Representatives (المناديب) ───────────────────────────────
+  static const String representatives = '/representatives';
+  static const String representativeCreate = '/representatives/new';
+  static const String representativesTreasuries = '/representatives/treasuries';
+  static const String commissionPayouts = '/representatives/payouts';
+  static const String representativeRequests = '/representatives/requests';
+  static const String representativeDetails = '/representatives/:id';
+  static const String representativeEdit = '/representatives/:id/edit';
+  static const String representativeStatement =
+      '/representatives/:id/statement';
+
+  /// "حسابي" — كشف حساب المندوب الحالي (`representatives/me/statement`).
+  static const String myAccount = '/my-account';
+
+  static String representativeDetailsPath(int id) => '/representatives/$id';
+
+  /// ابعت `Representative` في `extra` عشان الفورم يتملي على طول.
+  /// [deactivate]: الحالة بتبدأ "غير نشط" (بديل الحذف).
+  static String representativeEditPath(int id, {bool deactivate = false}) =>
+      _withQuery('/representatives/$id/edit', {
+        if (deactivate) 'deactivate': '1',
+      });
+
+  /// `0` = الإدارة.
+  static String representativeStatementPath(int id) =>
+      '/representatives/$id/statement';
+
+  // ─── App users (المستخدمين) ──────────────────────────────────
+  static const String appUsers = '/app-users';
+  static const String appUserCreate = '/app-users/new';
+  static const String appUserEdit = '/app-users/:id/edit';
+
+  /// [id] GUID.
+  static String appUserEditPath(String id) => '/app-users/$id/edit';
+
   /// `Uri` بيحط `?` في الآخر لو الـ query map فاضية، فبنبعت `null` بدلها.
-  static String _withQuery(String path, Map<String, String> query) => Uri(
-        path: path,
-        queryParameters: query.isEmpty ? null : query,
-      ).toString();
+  static String _withQuery(String path, Map<String, String> query) =>
+      Uri(path: path, queryParameters: query.isEmpty ? null : query).toString();
 
   /// بيقرا `:id` كرقم، و`null` لو مش رقم صحيح.
   static int? _idParam(GoRouterState state) =>
@@ -108,20 +150,11 @@ abstract class AppRouter {
     navigatorKey: navigatorKey,
     initialLocation: splash,
     routes: [
-      GoRoute(
-        path: splash,
-        builder: (context, state) => const SplashScreen(),
-      ),
-      GoRoute(
-        path: login,
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: splash, builder: (context, state) => const SplashScreen()),
+      GoRoute(path: login, builder: (context, state) => const LoginScreen()),
 
       // ─── Home ──────────────────────────────────────────────
-      GoRoute(
-        path: home,
-        builder: (context, state) => const HomeScreen(),
-      ),
+      GoRoute(path: home, builder: (context, state) => const HomeScreen()),
       GoRoute(
         path: dueInstallments,
         builder: (context, state) => const DueInstallmentsScreen(),
@@ -211,7 +244,8 @@ abstract class AppRouter {
       ),
       GoRoute(
         path: contractPaymentEdit,
-        redirect: (context, state) => _idParam(state) == null ||
+        redirect: (context, state) =>
+            _idParam(state) == null ||
                 int.tryParse(state.pathParameters['voucherId'] ?? '') == null
             ? contracts
             : null,
@@ -223,6 +257,74 @@ abstract class AppRouter {
       GoRoute(
         path: clientOrders,
         builder: (context, state) => const ClientOrdersScreen(),
+      ),
+
+      // ─── Representatives ───────────────────────────────────
+      // المسارات الثابتة قبل `:id`.
+      GoRoute(
+        path: representatives,
+        builder: (context, state) => const RepresentativesListScreen(),
+      ),
+      GoRoute(
+        path: representativeCreate,
+        builder: (context, state) => const RepresentativeFormScreen(),
+      ),
+      GoRoute(
+        path: representativesTreasuries,
+        builder: (context, state) => const RepresentativeTreasuriesScreen(),
+      ),
+      GoRoute(
+        path: commissionPayouts,
+        builder: (context, state) => const CommissionPayoutsScreen(),
+      ),
+      GoRoute(
+        path: representativeRequests,
+        builder: (context, state) => const RepresentativeRequestsScreen(),
+      ),
+      GoRoute(
+        path: representativeDetails,
+        redirect: (context, state) =>
+            _idParam(state) == null ? representatives : null,
+        builder: (context, state) =>
+            RepresentativeDetailsScreen(representativeId: _idParam(state)!),
+      ),
+      GoRoute(
+        path: representativeEdit,
+        redirect: (context, state) =>
+            _idParam(state) == null ? representatives : null,
+        builder: (context, state) => RepresentativeFormScreen(
+          representativeId: _idParam(state)!,
+          initial: state.extra is Representative
+              ? state.extra as Representative
+              : null,
+          deactivate: state.uri.queryParameters['deactivate'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: representativeStatement,
+        redirect: (context, state) =>
+            _idParam(state) == null ? representatives : null,
+        builder: (context, state) =>
+            RepresentativeStatementScreen(representativeId: _idParam(state)),
+      ),
+      GoRoute(
+        path: myAccount,
+        builder: (context, state) => const RepresentativeStatementScreen(),
+      ),
+
+      // ─── App users ─────────────────────────────────────────
+      GoRoute(
+        path: appUsers,
+        builder: (context, state) => const AppUsersListScreen(),
+      ),
+      GoRoute(
+        path: appUserCreate,
+        builder: (context, state) => const AppUserFormScreen(),
+      ),
+      GoRoute(
+        path: appUserEdit,
+        builder: (context, state) =>
+            AppUserFormScreen(userId: state.pathParameters['id']),
       ),
     ],
   );

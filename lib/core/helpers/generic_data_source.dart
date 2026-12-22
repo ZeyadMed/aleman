@@ -418,6 +418,52 @@ class GenericDataSource {
     });
   }
 
+  /// طلب من غير ما يدوّر على `data` في الرد — للـ endpoints اللي مش عليها
+  /// الـ wrapper `{statusCode, message, data}` (زي `app-users`).
+  ///
+  /// [parse] بتاخد الرد زي ما الـ [ApiConsumer] رجّعه: الـ object زي ما هو،
+  /// والـ array أو النص ملفوفين في `{'data': ...}`. أخطاء الـ parsing بترجع
+  /// [ParsingFailure].
+  Future<Either<Failure, T>> sendRaw<T>({
+    required HttpMethod method,
+    required String endpoint,
+    Map<String, dynamic>? data,
+    Map<String, dynamic>? queryParameters,
+    required T Function(Map<String, dynamic> body) parse,
+  }) async {
+    final result = switch (method) {
+      HttpMethod.get => _apiConsumer.get(
+          endpoint,
+          queryParameters: queryParameters,
+        ),
+      HttpMethod.post => _apiConsumer.post(
+          endpoint,
+          data: data,
+          queryParameters: queryParameters,
+        ),
+      HttpMethod.put => _apiConsumer.put(
+          endpoint,
+          data: data,
+          queryParameters: queryParameters,
+        ),
+      HttpMethod.delete => _apiConsumer.delete(
+          endpoint,
+          data: data,
+          queryParameters: queryParameters,
+        ),
+    };
+
+    return (await result).fold((left) => Left(left), (right) {
+      try {
+        return Right(parse(right));
+      } catch (e, stackTrace) {
+        loggerError(stackTrace);
+        loggerWarn(e.toString());
+        return Left(ParsingFailure(message: e.toString()));
+      }
+    });
+  }
+
   // ─── Backward-compat aliases used by feature data sources ───
   Future<Either<Failure, List<T>>> fetchList<T>({
     required String endpoint,
@@ -488,3 +534,6 @@ class GenericDataSource {
     });
   }
 }
+
+/// نوع الطلب في [GenericDataSource.sendRaw].
+enum HttpMethod { get, post, put, delete }

@@ -112,4 +112,33 @@ class PermissionsService {
   /// طلبات العملاء: الـ endpoint مش بيتفلتر للمندوب (بيرجع كل الطلبات)،
   /// فبتتعرض للأدمن بس.
   bool get canViewClientOrders => canViewContracts && !isRepresentative;
+
+  // ─── اختصارات موديول المناديب والمستخدمين ─────────────────
+
+  bool get isAccountant => _role == AppRoles.accountant;
+
+  /// قائمة المناديب وتفاصيلهم وإضافتهم وتعديلهم وحذفهم، وكشف حساب أي
+  /// مندوب، وسجل صرف العمولات (Admin و GeneralManager).
+  bool get canManageRepresentatives => has(AppPermissions.userManagement);
+
+  /// خزن المناديب وعمولاتهم. المندوب بيرجعله نفسه بس.
+  bool get canViewRepresentativeTreasuries =>
+      has(AppPermissions.treasuryView) || canPayCommission;
+
+  /// شاشة "حسابي" — `representatives/me/statement` للمندوب بس (أي دور
+  /// تاني بياخد 403).
+  bool get canViewMyStatement => isRepresentative;
+
+  /// صرف عمولة وتعديل سندها وحذفه (Admin و GeneralManager و Accountant).
+  bool get canPayCommission => has(AppPermissions.treasuryFullAccess);
+
+  /// سجل صرف العمولات: المحاسب يقدر يعدّل ويحذف بس بياخد 403 على
+  /// القائمة نفسها، فبتتخفي عنه.
+  bool get canViewCommissionPayouts => canManageRepresentatives;
+
+  /// طلبات المناديب (للعرض بس). المندوب بيرجعله طلباته هو.
+  bool get canViewRepresentativeRequests => canViewClients;
+
+  /// حسابات الدخول (`app-users/*`) والدخول بحساب مندوب.
+  bool get canManageAppUsers => has(AppPermissions.userManagement);
 }

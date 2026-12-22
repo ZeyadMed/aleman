@@ -21,6 +21,10 @@ class AuthSession extends Equatable {
   final bool isImpersonation;
   final String? impersonatedByUserId;
 
+  /// اسم العرض في جلسة الـ impersonation (اسم المندوب). الـ API بيرجع
+  /// `userName` = الإيميل، فالاسم بيتحط من شاشة المناديب.
+  final String? displayName;
+
   const AuthSession({
     required this.accessToken,
     this.refreshToken = '',
@@ -32,6 +36,7 @@ class AuthSession extends Equatable {
     this.expiresAtUtc,
     this.isImpersonation = false,
     this.impersonatedByUserId,
+    this.displayName,
   });
 
   /// من `data` بتاع رد الـ login، أو من النسخة المخزّنة ([toJson]).
@@ -53,6 +58,7 @@ class AuthSession extends Equatable {
       expiresAtUtc: DateTime.tryParse(json['expiresAtUtc']?.toString() ?? ''),
       isImpersonation: json['isImpersonation'] as bool? ?? false,
       impersonatedByUserId: json['impersonatedByUserId']?.toString(),
+      displayName: json['displayName']?.toString(),
     );
   }
 
@@ -67,9 +73,14 @@ class AuthSession extends Equatable {
         'expiresAtUtc': expiresAtUtc?.toIso8601String(),
         'isImpersonation': isImpersonation,
         'impersonatedByUserId': impersonatedByUserId,
+        'displayName': displayName,
       };
 
   bool get isValid => accessToken.isNotEmpty;
+
+  /// الاسم اللي بيتعرض للمستخدم.
+  String get displayLabel =>
+      (displayName?.trim().isNotEmpty ?? false) ? displayName! : userName;
 
   /// في جلسة الـ impersonation بس: الوقت عدّى `expiresAtUtc`؟
   bool get isImpersonationExpired =>
@@ -98,7 +109,11 @@ class AuthSession extends Equatable {
         permissions: permissions,
       );
 
+  /// جلسة الـ impersonation باسم المندوب.
+  AuthSession withDisplayName(String? name) => _copy(displayName: name);
+
   AuthSession _copy({
+    String? displayName,
     String? accessToken,
     String? refreshToken,
     String? userName,
@@ -117,6 +132,7 @@ class AuthSession extends Equatable {
         expiresAtUtc: expiresAtUtc,
         isImpersonation: isImpersonation,
         impersonatedByUserId: impersonatedByUserId,
+        displayName: displayName ?? this.displayName,
       );
 
   @override
@@ -131,5 +147,6 @@ class AuthSession extends Equatable {
         expiresAtUtc,
         isImpersonation,
         impersonatedByUserId,
+        displayName,
       ];
 }

@@ -106,14 +106,19 @@ class ApiConsumerImpl implements ApiConsumer {
       Map<String, dynamic>? decoded;
       String? textMessage;
 
-      if (data is Map<String, dynamic>) {
-        decoded = data;
-      } else if (data is String) {
-        try {
-          decoded = json.decode(data) as Map<String, dynamic>;
-        } catch (_) {
-          textMessage = data.trim();
+      // بعض الـ endpoints (app-users) بترجع الخطأ JSON array
+      // (`[{code, description}]`) أو ProblemDetails (`{title, errors}`)،
+      // فبنحوّلهم لرسالة نصية.
+      final dynamic body = data is String ? _tryDecode(data) : data;
+      if (body is Map<String, dynamic>) {
+        decoded = body;
+        if (!decoded.containsKey('message')) {
+          textMessage = _problemDetailsMessage(decoded);
         }
+      } else if (body is List) {
+        textMessage = _identityErrorsMessage(body);
+      } else if (data is String) {
+        textMessage = data.trim();
       }
 
       switch (res.statusCode) {
@@ -127,7 +132,10 @@ class ApiConsumerImpl implements ApiConsumer {
               type: SnackBarType.error, message: 'File size is too large');
           return ServerFailure(message: 'File size is too large');
         case 404:
-          return NotFoundFailure(message: 'لا توجد نتائج');
+          // رسالة السيرفر لو موجودة ("المندوب غير موجود." مثلاً).
+          return NotFoundFailure(
+            message: _extractErrorMessage(decoded, textMessage, 'لا توجد نتائج'),
+          );
         case 407:
           loggerWarn('APP IS OPENED IN ANOTHER DEVICE');
           return SyncAppFailure(message: 'تم فتح التطبيق في جهاز آخر');
@@ -137,6 +145,11 @@ class ApiConsumerImpl implements ApiConsumer {
         // ─────────────────────────────────────────────
         // FIX 3: كود 409 كان متكرر في مكانين — دلوقتي في مكان واحد بس
         // ─────────────────────────────────────────────
+        // 409 في أي endpoint غير الدخول معناه تعارض بيانات ("يوجد مندوب آخر
+        // بنفس رقم الهاتف." مثلاً)، فبترجع رسالة السيرفر زي باقي الـ 4xx.
+        case 409 when error.requestOptions.path != Endpoints.login:
+          final msg = _extractErrorMessage(decoded, textMessage, 'حدث خطأ');
+          return ValidationFailure(message: msg, errors: [msg]);
         case 409:
           loggerWarn('VERIFYERROR');
           navigatorKey.currentContext?.showTopSnackBar(
@@ -188,6 +201,37 @@ class ApiConsumerImpl implements ApiConsumer {
     return ServerFailure(
       message: 'Received invalid status code: ${error.response?.statusCode}',
     );
+  }
+
+  static dynamic _tryDecode(String data) {
+    try {
+      return json.decode(data);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// ProblemDetails: أول رسالة في `errors`، وإلا `title`.
+  static String? _problemDetailsMessage(Map<String, dynamic> body) {
+    final errors = body['errors'];
+    if (errors is Map) {
+      for (final value in errors.values) {
+        if (value is List && value.isNotEmpty) return value.first.toString();
+        if (value is String && value.isNotEmpty) return value;
+      }
+    }
+    final title = body['title']?.toString().trim();
+    return (title == null || title.isEmpty) ? null : title;
+  }
+
+  /// `[{code, description}]` (أخطاء Identity): الـ descriptions سطر سطر.
+  static String? _identityErrorsMessage(List body) {
+    final messages = [
+      for (final e in body)
+        if (e is Map && e['description'] != null) e['description'].toString()
+        else if (e is String) e,
+    ];
+    return messages.isEmpty ? null : messages.join('\n');
   }
 
   String _extractErrorMessage(

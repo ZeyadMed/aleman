@@ -54,6 +54,42 @@ class AppDrawerItem {
             labelKey: 'drawer.blacklist',
             route: AppRouter.clientsBlacklist,
           ),
+        if (p.canViewMyStatement)
+          const AppDrawerItem(
+            icon: Icons.account_balance_wallet_outlined,
+            labelKey: 'drawer.my_account',
+            route: AppRouter.myAccount,
+          ),
+        if (p.canManageRepresentatives)
+          const AppDrawerItem(
+            icon: Icons.badge_outlined,
+            labelKey: 'drawer.representatives',
+            route: AppRouter.representatives,
+          ),
+        if (p.canViewRepresentativeTreasuries)
+          const AppDrawerItem(
+            icon: Icons.savings_outlined,
+            labelKey: 'drawer.representatives_treasuries',
+            route: AppRouter.representativesTreasuries,
+          ),
+        if (p.canViewCommissionPayouts)
+          const AppDrawerItem(
+            icon: Icons.receipt_outlined,
+            labelKey: 'drawer.commission_payouts',
+            route: AppRouter.commissionPayouts,
+          ),
+        if (p.canViewRepresentativeRequests)
+          const AppDrawerItem(
+            icon: Icons.inbox_outlined,
+            labelKey: 'drawer.representative_requests',
+            route: AppRouter.representativeRequests,
+          ),
+        if (p.canManageAppUsers)
+          const AppDrawerItem(
+            icon: Icons.manage_accounts_outlined,
+            labelKey: 'drawer.app_users',
+            route: AppRouter.appUsers,
+          ),
         if (p.canViewBalanceCheck)
           const AppDrawerItem(
             icon: Icons.balance_outlined,

@@ -38,12 +38,17 @@ class TreasuryLookup extends Equatable implements Lookup {
   final bool sharedWithAllRepresentatives;
   final int? representativeId;
 
+  /// الرصيد الحالي لو السيرفر رجّعه (`currentBalance` أو `balance`)،
+  /// و`null` لو مش موجود.
+  final num? balance;
+
   const TreasuryLookup({
     required this.id,
     required this.name,
     this.type = TreasuryType.unknown,
     this.sharedWithAllRepresentatives = false,
     this.representativeId,
+    this.balance,
   });
 
   factory TreasuryLookup.fromJson(Map<String, dynamic> json) => TreasuryLookup(
@@ -53,11 +58,12 @@ class TreasuryLookup extends Equatable implements Lookup {
         sharedWithAllRepresentatives:
             AppJson.toBool(json['sharedWithAllRepresentatives']) ?? false,
         representativeId: AppJson.toInt(json['representativeId']),
+        balance: AppJson.toNum(json['currentBalance'] ?? json['balance']),
       );
 
   @override
   List<Object?> get props =>
-      [id, name, type, sharedWithAllRepresentatives, representativeId];
+      [id, name, type, sharedWithAllRepresentatives, representativeId, balance];
 }
 
 /// كل الـ lookups اللي فورم العقد محتاجها.

@@ -155,4 +155,20 @@ class Validators {
     }
     return null;
   }
+
+  /// كلمة مرور حساب الداشبورد (المناديب والمستخدمين) بنفس شروط السيرفر:
+  /// 6 حروف على الأقل، فيهم رقم وحرف إنجليزي صغير.
+  ///
+  /// [required] = `false` في التعديل: الفاضي معناه "سيب القديمة".
+  static String? accountPassword(String? value, {bool required = true}) {
+    if (value == null || value.isEmpty) {
+      return required ? 'validation.password_required'.tr() : null;
+    }
+    if (value.length < 6) return 'validation.password_min'.tr();
+    if (!RegExp(r'\d').hasMatch(value)) return 'validation.password_digit'.tr();
+    if (!RegExp('[a-z]').hasMatch(value)) {
+      return 'validation.password_lowercase'.tr();
+    }
+    return null;
+  }
 }

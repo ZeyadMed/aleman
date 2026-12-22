@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // ─── Main Colors ─────────────────────────────────
-  static const Color mainAppColor = Color(0xff534AB7);   // primary (Indigo/Purple)
-  static const Color brandBlue = Color(0xff1B5FA8);      // أزرق لوجو الإيمان للتقسيط
+  static const Color mainAppColor = Color(
+    0xff1B5FA8,
+  ); // primary (Indigo/Purple)
+  static const Color brandBlue = Color(0xff1B5FA8); // أزرق لوجو الإيمان للتقسيط
   static const Color secondaryColor = Color(0xffF59F00); // Amber secondary
   static const Color accentGreen = Color(0xff3B6D11);
   static const Color accentTeal = Color(0xff0F6E56);
   static const Color accentRed = Color(0xffA32D2D);
-  static const Color accentPurple = Color(0xff534AB7);
+  static const Color accentPurple = Color(0xff1B5FA8);
 
   // ─── Light variants ───────────────────────────────
   static const Color mainLight = Color(0xffEEEDFE);
@@ -50,7 +52,7 @@ class AppColors {
   static const LinearGradient mainGradient = LinearGradient(
     begin: Alignment.topRight,
     end: Alignment.bottomLeft,
-    colors: [Color(0xff534AB7), Color(0xff3A327F)],
+    colors: [Color(0xff1B5FA8), Color.fromARGB(255, 52, 136, 226)],
   );
 
   // ─── Legacy aliases (text_styles compatibility) ───

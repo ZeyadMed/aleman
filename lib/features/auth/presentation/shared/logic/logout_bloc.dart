@@ -11,7 +11,7 @@ export 'logout_event.dart';
 /// تسجيل الخروج: بيلغي الـ refresh token على السيرفر، وبعدين بيمسح الجلسة.
 ///
 /// الجلسة بتتمسح محلياً **حتى لو** الطلب فشل (مفيش نت مثلاً) — المستخدم
-/// طلب يخرج. جلسة الـ impersonation ملهاش refresh token فمفيش طلب.
+/// طلب يخرج. في جلسة الـ impersonation بيخرج من حساب الأدمن الأصلي كمان.
 /// التنقّل لشاشة الدخول في الـ listener.
 class LogoutBloc extends Bloc<LogoutEvent, BaseState<void>> {
   final AuthDataSource _dataSource;
@@ -27,7 +27,11 @@ class LogoutBloc extends Bloc<LogoutEvent, BaseState<void>> {
   ) async {
     emit(state.copyWith(status: Status.loading));
 
-    final refreshToken = _sessions.current?.refreshToken ?? '';
+    // أثناء الدخول بحساب مندوب، الـ refresh token بتاع الأدمن الأصلي هو
+    // اللي لازم يتلغي (جلسة المندوب ملهاش refresh).
+    final refreshToken = (_sessions.original ?? _sessions.current)
+            ?.refreshToken ??
+        '';
     if (refreshToken.isNotEmpty) {
       await _dataSource.logout(refreshToken: refreshToken);
     }

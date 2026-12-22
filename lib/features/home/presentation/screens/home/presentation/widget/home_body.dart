@@ -4,13 +4,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../../core/enum/status.dart';
 import '../../../../../../../core/extensions/extensions.dart';
+import '../../../../../../../core/permissions/permissions.dart';
+import '../../../../../../../core/service_locator/init/init.dart';
+import '../../../../../../representatives/presentation/shared/logic/sub_treasuries_bloc.dart';
 import '../logic/home_blocs.dart';
 import 'home_due_section.dart';
+import 'home_my_treasury_card.dart';
 import 'home_kpi_section.dart';
 import 'home_profits_chart.dart';
 import 'home_top_clients_section.dart';
 
-/// الأقسام كلها في `CustomScrollView` واحد، والسحب للتحديث بيحدّث الأربعة.
+/// الأقسام كلها في `CustomScrollView` واحد، والسحب للتحديث بيحدّثها كلها.
+/// المندوب بيشوف "خزنتي وعمولتي" فوق.
 class HomeBody extends StatelessWidget {
   const HomeBody({super.key});
 
@@ -29,6 +34,13 @@ class HomeBody extends StatelessWidget {
     ];
     for (final bloc in blocs) {
       bloc.add(const LoadHomeSectionEvent(reset: false));
+    }
+    if (getIt<PermissionsService>().isRepresentative) {
+      final treasuries = context.read<SubTreasuriesBloc>();
+      done.add(
+        treasuries.stream.firstWhere((s) => s.status != Status.loading),
+      );
+      treasuries.add(const LoadSubTreasuriesEvent(reset: false));
     }
     await Future.wait(done);
   }
@@ -49,12 +61,14 @@ class HomeBody extends StatelessWidget {
               horizontal,
               24.h,
             ),
-            sliver: const SliverMainAxisGroup(
+            sliver: SliverMainAxisGroup(
               slivers: [
-                HomeKpiSection(),
-                SliverToBoxAdapter(child: HomeProfitsChartSection()),
-                SliverToBoxAdapter(child: HomeTopClientsSection()),
-                SliverToBoxAdapter(child: HomeDueSection()),
+                if (getIt<PermissionsService>().isRepresentative)
+                  const SliverToBoxAdapter(child: HomeMyTreasuryCard()),
+                const HomeKpiSection(),
+                const SliverToBoxAdapter(child: HomeProfitsChartSection()),
+                const SliverToBoxAdapter(child: HomeTopClientsSection()),
+                const SliverToBoxAdapter(child: HomeDueSection()),
               ],
             ),
           ),

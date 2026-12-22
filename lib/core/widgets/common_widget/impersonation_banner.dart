@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../features/auth/models/auth_session.dart';
+import '../../helpers/helpers.dart';
 import '../../service_locator/init/init.dart';
 import '../../session/session_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_theme.dart';
 
-/// شريط ثابت فوق كل الشاشات في جلسة الـ impersonation:
-/// "أنت تتصفح كـ {userName}".
+/// شريط برتقالي ثابت فوق كل الشاشات في جلسة الـ impersonation:
+/// "أنت داخل بحساب محمد علي · ينتهي 12:30"، وزرار "رجوع لحسابي".
 ///
 /// متحطوط في `MaterialApp.builder`، فبيظهر ويختفي لوحده مع تغيّر الجلسة.
 /// لما يظهر بياخد الـ notch، وبيشيل الـ padding العلوي من الشاشة اللي تحته
@@ -49,13 +50,38 @@ class ImpersonationBanner extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'auth.impersonation_banner'.tr(
-                          namedArgs: {'name': session.userName},
+                          namedArgs: {
+                            'name': session.displayLabel,
+                            'time': AppFormat.time(session.expiresAtUtc),
+                          },
                         ),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextTheme.caption.copyWith(
                           color: AppColors.whiteColor,
                           fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    // مفيش endpoint — الجلسة الأصلية بترجع من التخزين.
+                    TextButton(
+                      onPressed: () =>
+                          getIt<SessionManager>().endImpersonation(),
+                      style: TextButton.styleFrom(
+                        backgroundColor: AppColors.whiteColor,
+                        foregroundColor: AppColors.warning,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.symmetric(horizontal: 10.w),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                      ),
+                      child: Text(
+                        'auth.back_to_my_account'.tr(),
+                        style: AppTextTheme.caption.copyWith(
+                          color: AppColors.warning,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),

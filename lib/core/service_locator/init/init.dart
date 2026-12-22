@@ -1,10 +1,12 @@
 
 import 'package:get_it/get_it.dart';
 
+import '../app_users_service_locator/app_users_service_locator.dart';
 import '../auth_service_locator/auth_service_locator.dart';
 import '../clients_service_locator/clients_service_locator.dart';
 import '../contracts_service_locator/contracts_service_locator.dart';
 import '../home_service_locator/home_service_locator.dart';
+import '../representatives_service_locator/representatives_service_locator.dart';
 import '../service_locator.dart';
 import '../theme_service_locator/theme_service_locator.dart';
 
@@ -18,5 +20,7 @@ abstract interface class DI {
     await ClientsServiceLocator.execute(getIt: getIt);
     await ContractsServiceLocator.execute(getIt: getIt);
     await HomeServiceLocator.execute(getIt: getIt);
+    await RepresentativesServiceLocator.execute(getIt: getIt);
+    await AppUsersServiceLocator.execute(getIt: getIt);
   }
 }
