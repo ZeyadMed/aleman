@@ -19,7 +19,12 @@ class PagedSearchBody<B extends PagedSearchBloc<T>, T> extends StatelessWidget {
     required this.emptyIcon,
     this.bottomPadding = 24,
     this.loadingHeight = 120,
+    this.header,
   });
+
+  /// عنصر بيتعرض فوق أول كارت وبيتحرك مع الـ scroll (كروت ملخص مثلاً).
+  /// مش بيظهر في حالات التحميل الأول والخطأ والفاضي.
+  final Widget? header;
 
   final Widget Function(BuildContext context, T item) itemBuilder;
 
@@ -65,6 +70,8 @@ class PagedSearchBody<B extends PagedSearchBloc<T>, T> extends StatelessWidget {
           };
         }
 
+        final header = this.header;
+        final offset = header == null ? 0 : 1;
         final showFooter = bloc.hasMore ||
             state.status == Status.isLoadingMore ||
             state.status == Status.isLoadingMoreFailure;
@@ -89,9 +96,11 @@ class PagedSearchBody<B extends PagedSearchBloc<T>, T> extends StatelessWidget {
                 top: 4.h,
                 bottom: bottomPadding.h,
               ),
-              itemCount: items.length + (showFooter ? 1 : 0),
+              itemCount: offset + items.length + (showFooter ? 1 : 0),
               separatorBuilder: (_, _) => SizedBox(height: 12.h),
-              itemBuilder: (context, index) {
+              itemBuilder: (context, position) {
+                if (header != null && position == 0) return header;
+                final index = position - offset;
                 if (index >= items.length) {
                   return LoadMoreIndicator(
                     failed: state.status == Status.isLoadingMoreFailure,

@@ -162,7 +162,33 @@ class PermissionsService {
 
   bool get canManageShareholders => has(AppPermissions.shareholdersFullAccess);
 
+  // ─── اختصارات موديول الموردين وفواتير الشراء ──────────────
+  // كل الأدوار عندها الموديول. الفرق إن المندوب بيشوف حسابه هو بس مع
+  // المورد، وفواتيره هو بس (السيرفر بيفلتر).
+
+  /// قائمة الموردين وكشف حساب المورد.
+  bool get canViewSuppliers =>
+      has(AppPermissions.suppliersView) || canManageSuppliers;
+
+  /// إضافة/تعديل/حذف مورد، والدفعات المباشرة، وتعديل فاتورة، وتأكيد مسودة.
+  /// المندوب بيعدّل ويحذف اللي هو ضافه بس (السيرفر بيرجع 404 لغيره).
   bool get canManageSuppliers => has(AppPermissions.suppliersFullAccess);
+
+  /// قائمة فواتير الشراء وتفاصيلها.
+  bool get canViewPurchaseInvoices =>
+      has(AppPermissions.purchaseInvoicesView) || canManagePurchaseInvoices;
+
+  /// إنشاء فاتورة، ودفعة على فاتورة، وحذف فاتورة.
+  bool get canManagePurchaseInvoices =>
+      has(AppPermissions.purchaseInvoicesFullAccess);
+
+  /// كروت ملخص الفواتير (`summary`) أرقام الشركة كلها — 403 للمندوب.
+  bool get canViewPurchaseInvoicesSummary =>
+      canViewPurchaseInvoices && !isRepresentative;
+
+  /// اختيار صاحب الفاتورة والفلترة بالمندوب (الأدمن بس). المندوب السيرفر
+  /// بيتجاهل `representativeId` لو اتبعت.
+  bool get canAssignPurchaseRepresentative => !isRepresentative;
 
   /// الفصل المالي: المندوب بياخد 403.
   bool get canViewFinancialSeparation => canViewTreasury && !isRepresentative;

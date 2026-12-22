@@ -145,6 +145,8 @@ class LookupPickerField extends StatelessWidget {
     this.allowNone = false,
     this.helperText,
     this.validator,
+    this.createLabel,
+    this.onCreate,
   });
 
   /// مفتاح ترجمة.
@@ -166,6 +168,10 @@ class LookupPickerField extends StatelessWidget {
 
   /// تحقق إضافي بعد "مطلوب".
   final String? Function(int? id)? validator;
+
+  /// عنصر "إضافة جديد" في آخر القايمة ([createLabel] مترجم جاهز).
+  final String? createLabel;
+  final VoidCallback? onCreate;
 
   @override
   Widget build(BuildContext context) {
@@ -195,6 +201,8 @@ class LookupPickerField extends StatelessWidget {
             type: type,
             selectedId: selectedId,
             allowNone: allowNone,
+            createLabel: createLabel,
+            onCreate: onCreate,
           );
           if (picked != null) onSelected(picked.value);
         },

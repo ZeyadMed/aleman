@@ -39,6 +39,13 @@ import 'package:aleman/features/treasury/models/treasury_model.dart';
 import 'package:aleman/features/treasury/models/voucher_model.dart';
 import 'package:aleman/features/treasury/models/finance_entry_model.dart';
 import 'package:aleman/features/splash/splash_screen.dart';
+import 'package:aleman/features/contracts/models/lookup_models.dart';
+import 'package:aleman/features/suppliers/models/purchase_invoice_model.dart';
+import 'package:aleman/features/suppliers/presentation/screens/purchase_invoice_details/presentation/screen/purchase_invoice_details_screen.dart';
+import 'package:aleman/features/suppliers/presentation/screens/purchase_invoice_form/presentation/screen/purchase_invoice_form_screen.dart';
+import 'package:aleman/features/suppliers/presentation/screens/purchase_invoices_list/presentation/screen/purchase_invoices_list_screen.dart';
+import 'package:aleman/features/suppliers/presentation/screens/supplier_statement/presentation/screen/supplier_statement_screen.dart';
+import 'package:aleman/features/suppliers/presentation/screens/suppliers_list/presentation/screen/suppliers_list_screen.dart';
 import 'package:aleman/main.dart';
 import 'package:go_router/go_router.dart';
 
@@ -178,6 +185,35 @@ abstract class AppRouter {
   /// [revenues] = تبويب الإيرادات يبقى المفتوح.
   static String financePath({bool revenues = false}) =>
       _withQuery(finance, {if (revenues) 'tab': 'revenues'});
+
+  // ─── Suppliers (الموردين وفواتير الشراء) ──────────────────────
+  static const String suppliers = '/suppliers';
+  static const String supplierStatement = '/suppliers/:id';
+
+  static const String purchaseInvoices = '/purchase-invoices';
+  static const String purchaseInvoiceCreate = '/purchase-invoices/new';
+  static const String purchaseInvoiceDetails = '/purchase-invoices/:id';
+  static const String purchaseInvoiceEdit = '/purchase-invoices/:id/edit';
+
+  /// كشف حساب المورد.
+  static String supplierStatementPath(int id) => '/suppliers/$id';
+
+  /// [direct] = فاتورة مباشرة. [supplierId] بيتحدد مسبقاً في الفورم (ابعت
+  /// `LookupItem` في `extra` عشان الاسم يظهر على طول).
+  static String purchaseInvoiceCreatePath({
+    bool direct = false,
+    int? supplierId,
+  }) => _withQuery(purchaseInvoiceCreate, {
+    if (direct) 'direct': '1',
+    if (supplierId != null) 'supplierId': '$supplierId',
+  });
+
+  /// ابعت `PurchaseInvoiceDetails` في `extra` عشان التفاصيل تظهر على طول.
+  static String purchaseInvoiceDetailsPath(int id) => '/purchase-invoices/$id';
+
+  /// ابعت `PurchaseInvoiceDetails` في `extra` — الفورم بيتملي منها، ومن
+  /// غيرها بيحمّلها الأول.
+  static String purchaseInvoiceEditPath(int id) => '/purchase-invoices/$id/edit';
 
   // ─── App users (المستخدمين) ──────────────────────────────────
   static const String appUsers = '/app-users';
@@ -437,6 +473,64 @@ abstract class AppRouter {
       GoRoute(
         path: financialSeparation,
         builder: (context, state) => const FinancialSeparationScreen(),
+      ),
+
+      // ─── Suppliers & purchase invoices ─────────────────────
+      // المسارات الثابتة قبل `:id`.
+      GoRoute(
+        path: suppliers,
+        builder: (context, state) => const SuppliersListScreen(),
+      ),
+      GoRoute(
+        path: supplierStatement,
+        redirect: (context, state) =>
+            _idParam(state) == null ? suppliers : null,
+        builder: (context, state) =>
+            SupplierStatementScreen(supplierId: _idParam(state)!),
+      ),
+      GoRoute(
+        path: purchaseInvoices,
+        builder: (context, state) => const PurchaseInvoicesListScreen(),
+      ),
+      GoRoute(
+        path: purchaseInvoiceCreate,
+        builder: (context, state) {
+          final query = state.uri.queryParameters;
+          final supplierId = int.tryParse(query['supplierId'] ?? '');
+          final extra = state.extra is LookupItem
+              ? state.extra as LookupItem
+              : null;
+          return PurchaseInvoiceFormScreen(
+            isDirect: query['direct'] == '1',
+            supplier:
+                extra ??
+                (supplierId == null
+                    ? null
+                    : LookupItem(id: supplierId, name: '')),
+          );
+        },
+      ),
+      GoRoute(
+        path: purchaseInvoiceDetails,
+        redirect: (context, state) =>
+            _idParam(state) == null ? purchaseInvoices : null,
+        builder: (context, state) => PurchaseInvoiceDetailsScreen(
+          invoiceId: _idParam(state)!,
+          initial: state.extra is PurchaseInvoiceDetails
+              ? state.extra as PurchaseInvoiceDetails
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: purchaseInvoiceEdit,
+        redirect: (context, state) =>
+            _idParam(state) == null ? purchaseInvoices : null,
+        builder: (context, state) => PurchaseInvoiceFormScreen(
+          invoiceId: _idParam(state)!,
+          initial: state.extra is PurchaseInvoiceDetails
+              ? state.extra as PurchaseInvoiceDetails
+              : null,
+        ),
       ),
 
       // ─── App users ─────────────────────────────────────────

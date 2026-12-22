@@ -116,6 +116,18 @@ class AppDrawerItem {
             route: AppRouter.monthlyProfits,
           ),
         ],
+        if (p.canViewSuppliers)
+          const AppDrawerItem(
+            icon: Icons.local_shipping_outlined,
+            labelKey: 'drawer.suppliers',
+            route: AppRouter.suppliers,
+          ),
+        if (p.canViewPurchaseInvoices)
+          const AppDrawerItem(
+            icon: Icons.receipt_long_outlined,
+            labelKey: 'drawer.purchase_invoices',
+            route: AppRouter.purchaseInvoices,
+          ),
         if (p.canViewFinancialSeparation)
           const AppDrawerItem(
             icon: Icons.pie_chart_outline,

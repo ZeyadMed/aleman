@@ -80,6 +80,7 @@ abstract interface class Endpoints {
   static const String treasuriesLookup = '/api/dashboard/treasuries/lookup';
   static const String representativesLookup =
       '/api/dashboard/representatives/lookup';
+  /// `[{ id, name }]` — ⚠️ `name` مش `fullName`. محتاجة `Suppliers.View`.
   static const String suppliersLookup = '/api/dashboard/suppliers/lookup';
 
   // ─── Dashboard · Client orders (طلبات تطبيق العملاء) ─────────
@@ -192,4 +193,53 @@ abstract interface class Endpoints {
 
   static const String revenues = '/api/dashboard/revenues';
   static String revenue(int id) => '/api/dashboard/revenues/$id';
+
+  // ─── Dashboard · Suppliers (الموردين) ───────────────────────
+  /// `GET` الليستة (`search` + `{summary, items: {صفحة}}`)، و`POST` إضافة.
+  static const String suppliers = '/api/dashboard/suppliers';
+
+  /// `GET` بيانات المورد، و`PUT` تعديل، و`DELETE` حذف.
+  static String supplier(int id) => '/api/dashboard/suppliers/$id';
+
+  /// كشف الحساب (`from` / `to` / `includeDrafts` / `representativeId`).
+  static String supplierStatement(int id) =>
+      '/api/dashboard/suppliers/$id/statement';
+
+  /// `POST` دفعة مباشرة للمورد (بتتوزّع على الفواتير من الأقدم).
+  static String supplierPayments(int id) =>
+      '/api/dashboard/suppliers/$id/payments';
+
+  /// `PUT` تعديل دفعة مباشرة، و`DELETE` حذفها. [voucherId] = `payments[].id`.
+  static String supplierPayment(int id, int voucherId) =>
+      '/api/dashboard/suppliers/$id/payments/$voucherId';
+
+  // ─── Dashboard · Purchase invoices (فواتير الشراء) ───────────
+  /// `GET` الليستة (paginated + `search` / `status` / `supplierId` /
+  /// `representativeId`)، و`POST` فاتورة مخزنية.
+  static const String purchaseInvoices =
+      '/api/dashboard/supplier-purchase-invoices';
+
+  /// 403 للمندوب — أرقام الشركة كلها.
+  static const String purchaseInvoicesSummary =
+      '/api/dashboard/supplier-purchase-invoices/summary';
+
+  /// `POST` فاتورة مباشرة (من غير مخزن).
+  static const String directPurchaseInvoices =
+      '/api/dashboard/supplier-purchase-invoices/direct';
+
+  /// `GET` تفاصيل، و`PUT` تعديل فاتورة مخزنية، و`DELETE` حذف.
+  static String purchaseInvoice(int id) =>
+      '/api/dashboard/supplier-purchase-invoices/$id';
+
+  /// `PUT` تعديل فاتورة مباشرة.
+  static String directPurchaseInvoice(int id) =>
+      '/api/dashboard/supplier-purchase-invoices/$id/direct';
+
+  /// `POST` تأكيد مسودة.
+  static String purchaseInvoiceConfirm(int id) =>
+      '/api/dashboard/supplier-purchase-invoices/$id/confirm';
+
+  /// `POST` دفعة على الفاتورة دي بس (مبتتعدلش ولا بتتحذف).
+  static String purchaseInvoicePayments(int id) =>
+      '/api/dashboard/supplier-purchase-invoices/$id/payments';
 }

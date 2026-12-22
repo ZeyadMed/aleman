@@ -24,7 +24,15 @@ class CommissionTreasuryField extends StatelessWidget {
     required this.onChanged,
     this.refundTreasuryId,
     this.refundAmount = 0,
+    this.label = 'representatives.payout_treasury',
+    this.validator,
   });
+
+  /// مفتاح ترجمة العنوان.
+  final String label;
+
+  /// بدل "مطلوب" الافتراضي (الخزنة مطلوبة بشرط مثلاً).
+  final String? Function(int? id)? validator;
 
   final int? selectedId;
 
@@ -62,7 +70,7 @@ class CommissionTreasuryField extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AppFieldLabel(
-              label: 'representatives.payout_treasury'.tr(),
+              label: label.tr(),
               required: true,
             ),
             SizedBox(height: 6.h),
@@ -71,8 +79,8 @@ class CommissionTreasuryField extends StatelessWidget {
               key: ValueKey('treasury-${treasuries.length}'),
               initialValue: selected?.id,
               isExpanded: true,
-              validator: (id) =>
-                  id == null ? 'common.required_field'.tr() : null,
+              validator: validator ??
+                  (id) => id == null ? 'common.required_field'.tr() : null,
               onChanged: onChanged,
               hint: Text(
                 state.status == Status.loading

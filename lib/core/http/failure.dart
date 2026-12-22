@@ -11,8 +11,17 @@ class AuthFailure extends Failure {
 class ValidationFailure extends Failure {
   final List<String> errors;
 
-  ValidationFailure({required String message, required this.errors})
-      : super(message);
+  /// كود الـ HTTP لو الشاشة محتاجة تفرّق (409 = تعارض بيانات زي موبايل
+  /// مكرر، فالرسالة بتظهر تحت الحقل نفسه). `null` = مش معروف.
+  final int? statusCode;
+
+  ValidationFailure({
+    required String message,
+    required this.errors,
+    this.statusCode,
+  }) : super(message);
+
+  bool get isConflict => statusCode == 409;
 }
 
 class ConnectionFailure extends Failure {

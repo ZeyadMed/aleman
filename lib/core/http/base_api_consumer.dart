@@ -149,7 +149,7 @@ class ApiConsumerImpl implements ApiConsumer {
         // بنفس رقم الهاتف." مثلاً)، فبترجع رسالة السيرفر زي باقي الـ 4xx.
         case 409 when error.requestOptions.path != Endpoints.login:
           final msg = _extractErrorMessage(decoded, textMessage, 'حدث خطأ');
-          return ValidationFailure(message: msg, errors: [msg]);
+          return ValidationFailure(message: msg, errors: [msg], statusCode: 409);
         case 409:
           loggerWarn('VERIFYERROR');
           navigatorKey.currentContext?.showTopSnackBar(

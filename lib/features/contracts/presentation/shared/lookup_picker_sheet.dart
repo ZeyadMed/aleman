@@ -15,6 +15,12 @@ import 'logic/contract_lookups_bloc.dart';
 ///
 /// بترجع `null` لو المستخدم قفلها من غير اختيار، و`(value: null)` لو
 /// اختار "بدون".
+///
+/// اختيارات الإنشاء (اختيارية، والشيت بتتقفل قبل ما تتنادى):
+/// - [createLabel] + [onCreate]: عنصر ثابت في آخر الليستة ("+ مورد جديد").
+/// - [onCreateFromQuery]: أثناء البحث، لو النص مش مطابق لاسم موجود بالظبط،
+///   بيظهر "➕ إضافة «النص» كـ…" ([createFromQueryLabel]). البحث بيظهر
+///   دايماً في الحالة دي.
 abstract final class LookupPickerSheet {
   const LookupPickerSheet._();
 
@@ -25,6 +31,10 @@ abstract final class LookupPickerSheet {
     int? selectedId,
     bool allowNone = false,
     String? noneLabel,
+    String? createLabel,
+    VoidCallback? onCreate,
+    String Function(String query)? createFromQueryLabel,
+    ValueChanged<String>? onCreateFromQuery,
   }) {
     final bloc = context.read<ContractLookupsBloc>();
 
@@ -50,6 +60,10 @@ abstract final class LookupPickerSheet {
           selectedId: selectedId,
           allowNone: allowNone,
           noneLabel: noneLabel,
+          createLabel: createLabel,
+          onCreate: onCreate,
+          createFromQueryLabel: createFromQueryLabel,
+          onCreateFromQuery: onCreateFromQuery,
         ),
       ),
     );
@@ -63,6 +77,10 @@ class _LookupPickerView extends StatefulWidget {
     required this.selectedId,
     required this.allowNone,
     this.noneLabel,
+    this.createLabel,
+    this.onCreate,
+    this.createFromQueryLabel,
+    this.onCreateFromQuery,
   });
 
   final String title;
@@ -72,6 +90,12 @@ class _LookupPickerView extends StatefulWidget {
 
   /// نص اختيار "بدون" — مترجم جاهز (الافتراضي `contracts.none`).
   final String? noneLabel;
+
+  /// شوف [LookupPickerSheet.show].
+  final String? createLabel;
+  final VoidCallback? onCreate;
+  final String Function(String query)? createFromQueryLabel;
+  final ValueChanged<String>? onCreateFromQuery;
 
   @override
   State<_LookupPickerView> createState() => _LookupPickerViewState();
@@ -117,7 +141,8 @@ class _LookupPickerViewState extends State<_LookupPickerView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 AppSheetHeader(title: widget.title),
-                if (all.length > _searchThreshold)
+                if (all.length > _searchThreshold ||
+                    widget.onCreateFromQuery != null)
                   Padding(
                     padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 8.h),
                     child: AppSearchBar(
@@ -183,7 +208,18 @@ class _LookupPickerViewState extends State<_LookupPickerView> {
               muted: true,
               onTap: () => Navigator.of(context).pop((value: null)),
             ),
-          if (options.isEmpty)
+          if (_canCreateFromQuery(all))
+            _OptionTile(
+              title: widget.createFromQueryLabel?.call(_query.trim()) ??
+                  _query.trim(),
+              selected: false,
+              icon: Icons.add_circle_outline,
+              onTap: () {
+                Navigator.of(context).pop();
+                widget.onCreateFromQuery!(_query.trim());
+              },
+            ),
+          if (options.isEmpty && !_canCreateFromQuery(all))
             Padding(
               padding: EdgeInsets.symmetric(vertical: 32.h),
               child: Text(
@@ -199,9 +235,26 @@ class _LookupPickerViewState extends State<_LookupPickerView> {
               selected: option.id == widget.selectedId,
               onTap: () => Navigator.of(context).pop((value: option)),
             ),
+          if (widget.onCreate != null && widget.createLabel != null)
+            _OptionTile(
+              title: widget.createLabel!,
+              selected: false,
+              icon: Icons.add_circle_outline,
+              onTap: () {
+                Navigator.of(context).pop();
+                widget.onCreate!();
+              },
+            ),
         ],
       ),
     );
+  }
+
+  /// النص المكتوب مش مطابق لاسم موجود بالظبط.
+  bool _canCreateFromQuery(List<Lookup> all) {
+    final query = _query.trim();
+    if (widget.onCreateFromQuery == null || query.isEmpty) return false;
+    return !all.any((o) => o.name.trim() == query);
   }
 }
 
@@ -212,6 +265,7 @@ class _OptionTile extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.muted = false,
+    this.icon,
   });
 
   final String title;
@@ -220,18 +274,30 @@ class _OptionTile extends StatelessWidget {
   final bool muted;
   final VoidCallback onTap;
 
+  /// أيقونة قبل العنوان — لاختيارات الإنشاء.
+  final IconData? icon;
+
   @override
   Widget build(BuildContext context) {
+    final isAction = icon != null;
     return ListTile(
       onTap: onTap,
       contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
+      leading: isAction
+          ? Icon(icon, size: 20.sp, color: AppColors.mainAppColor)
+          : null,
       title: Text(
         title,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: AppTextTheme.body2.copyWith(
-          color: muted ? AppColors.textSecondary : AppColors.textPrimary,
-          fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+          color: isAction
+              ? AppColors.mainAppColor
+              : muted
+                  ? AppColors.textSecondary
+                  : AppColors.textPrimary,
+          fontWeight:
+              selected || isAction ? FontWeight.bold : FontWeight.normal,
         ),
       ),
       subtitle: subtitle == null

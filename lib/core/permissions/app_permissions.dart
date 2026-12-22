@@ -23,7 +23,13 @@ abstract final class AppPermissions {
   // ─── الحسابات الفرعية والمساهمين والموردين ────────────────
   static const String subAccountsFullAccess = 'SubAccounts.FullAccess';
   static const String shareholdersFullAccess = 'Shareholders.FullAccess';
+  static const String suppliersView = 'Suppliers.View';
   static const String suppliersFullAccess = 'Suppliers.FullAccess';
+
+  // ─── فواتير الشراء ────────────────────────────────────────
+  static const String purchaseInvoicesView = 'PurchaseInvoices.View';
+  static const String purchaseInvoicesFullAccess =
+      'PurchaseInvoices.FullAccess';
 
   // ─── المناديب والمستخدمين ─────────────────────────────────
   /// إدارة المناديب وحسابات الدخول (Admin و GeneralManager بس).
