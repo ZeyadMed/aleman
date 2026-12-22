@@ -53,6 +53,10 @@ abstract final class AppFormat {
   static String apiDateTime(DateTime value) =>
       _apiDateTime.format(DateTime(value.year, value.month, value.day));
 
+  /// `DateTime` في الـ API **بالوقت** ومن غير timezone:
+  /// `2026-12-22T10:30:00` — لما الترتيب بالوقت بيفرق (الدفعات مثلاً).
+  static String apiTimestamp(DateTime value) => _apiDateTime.format(value);
+
   /// بيقرّب لرقمين عشريين (للمبالغ المحسوبة قبل إرسالها).
   static double round2(num value) => (value * 100).roundToDouble() / 100;
 

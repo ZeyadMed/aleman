@@ -6,6 +6,7 @@ import '../../../../../../../core/bloc/paginated_bloc/exports.dart';
 import '../../../../../../../core/enum/status.dart';
 import '../../../../../../../core/http/either.dart';
 import '../../../../../../../core/http/failure.dart';
+import '../../../../../data/installments_data_source.dart';
 import '../../../../../models/contract_change.dart';
 import '../../data/contract_details_data_source.dart';
 import 'contract_actions_event.dart';
@@ -14,7 +15,7 @@ export 'contract_actions_event.dart';
 
 typedef ContractActionsState = BaseState<ContractAction>;
 
-/// إلغاء وحذف العقد.
+/// أكشنز العقد: إلغاء وحذف العقد، وحذف دفعة، وإلغاء دفعات قسط.
 ///
 /// منفصل عن [ContractDetailsBloc] عشان فشل أكشن (زي "لا يمكن إلغاء عقد
 /// تم دفع أقساط فيه.") ميقلبش شاشة التفاصيل كلها لشاشة خطأ.
@@ -23,13 +24,19 @@ typedef ContractActionsState = BaseState<ContractAction>;
 class ContractActionsBloc
     extends Bloc<ContractActionsEvent, ContractActionsState> {
   final ContractDetailsDataSource _dataSource;
+  final InstallmentsDataSource _installments;
   final ContractsChangeNotifier _changes;
 
-  ContractActionsBloc(this._dataSource, this._changes)
+  ContractActionsBloc(this._dataSource, this._installments, this._changes)
       : super(const BaseState()) {
     // `droppable`: الضغطة التانية أثناء التنفيذ بتتجاهل.
     on<CancelContractEvent>(_onCancel, transformer: droppable());
     on<DeleteContractEvent>(_onDelete, transformer: droppable());
+    on<DeletePaymentEvent>(_onDeletePayment, transformer: droppable());
+    on<CancelInstallmentPaymentsEvent>(
+      _onCancelInstallmentPayments,
+      transformer: droppable(),
+    );
   }
 
   Future<void> _onCancel(
@@ -58,7 +65,34 @@ class ContractActionsBloc
         ),
       );
 
-  /// نفس التسلسل للأكشنين: loading → طلب → success/failure.
+  Future<void> _onDeletePayment(
+    DeletePaymentEvent event,
+    Emitter<ContractActionsState> emit,
+  ) =>
+      _run(
+        emit,
+        event,
+        () => _installments.deletePayment(event.voucherId),
+        onSuccess: () => _notifyPayments(event),
+      );
+
+  Future<void> _onCancelInstallmentPayments(
+    CancelInstallmentPaymentsEvent event,
+    Emitter<ContractActionsState> emit,
+  ) =>
+      _run(
+        emit,
+        event,
+        () => _installments.cancelInstallmentPayments(event.installmentId),
+        onSuccess: () => _notifyPayments(event),
+      );
+
+  /// الأقساط والمبالغ وحالة العقد بتتحسب على السيرفر من جديد.
+  void _notifyPayments(ContractActionsEvent event) => _changes.notify(
+        ContractPaymentsChanged(event.id, clientId: event.clientId),
+      );
+
+  /// نفس التسلسل لكل الأكشنز: loading → طلب → success/failure.
   Future<void> _run(
     Emitter<ContractActionsState> emit,
     ContractActionsEvent event,

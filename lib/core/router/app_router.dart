@@ -57,6 +57,8 @@ abstract class AppRouter {
   static const String contractDetails = '/contracts/:id';
   static const String contractEdit = '/contracts/:id/edit';
   static const String contractCollect = '/contracts/:id/collect';
+  static const String contractPaymentEdit =
+      '/contracts/:id/payments/:voucherId/edit';
   static const String clientOrders = '/client-orders';
 
   static String contractDetailsPath(int id) => '/contracts/$id';
@@ -78,6 +80,10 @@ abstract class AppRouter {
         '/contracts/$id/collect',
         {if (amount != null) 'amount': '$amount'},
       );
+
+  /// تعديل دفعة — [voucherId] = `payments[].id` في تفاصيل العقد.
+  static String contractPaymentEditPath(int id, int voucherId) =>
+      '/contracts/$id/payments/$voucherId/edit';
 
   /// `Uri` بيحط `?` في الآخر لو الـ query map فاضية، فبنبعت `null` بدلها.
   static String _withQuery(String path, Map<String, String> query) => Uri(
@@ -179,6 +185,17 @@ abstract class AppRouter {
         builder: (context, state) => ContractCollectScreen(
           contractId: _idParam(state)!,
           amount: num.tryParse(state.uri.queryParameters['amount'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: contractPaymentEdit,
+        redirect: (context, state) => _idParam(state) == null ||
+                int.tryParse(state.pathParameters['voucherId'] ?? '') == null
+            ? contracts
+            : null,
+        builder: (context, state) => ContractCollectScreen(
+          contractId: _idParam(state)!,
+          voucherId: int.parse(state.pathParameters['voucherId']!),
         ),
       ),
       GoRoute(

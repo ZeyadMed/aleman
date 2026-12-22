@@ -6,6 +6,7 @@ import '../../../../../../../core/service_locator/init/init.dart';
 import '../../../../../../../core/widgets/common_widget/custom_app_bar.dart';
 import '../../../../../../../core/widgets/widgets.dart';
 import '../logic/client_actions_bloc.dart';
+import '../logic/client_collect_bloc.dart';
 import '../logic/client_contracts_bloc.dart';
 import '../logic/client_details_bloc.dart';
 import '../logic/client_statement_bloc.dart';
@@ -44,6 +45,9 @@ class ClientDetailsScreen extends StatelessWidget {
         ),
         BlocProvider<ClientActionsBloc>(
           create: (_) => getIt<ClientActionsBloc>(),
+        ),
+        BlocProvider<ClientCollectBloc>(
+          create: (_) => getIt<ClientCollectBloc>(),
         ),
       ],
       child: _ClientDetailsView(clientId: clientId),

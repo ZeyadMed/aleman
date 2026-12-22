@@ -47,6 +47,19 @@ class ContractDeleted extends ContractChange {
   List<Object?> get props => [id, clientId];
 }
 
+/// دفعات العقد اتغيّرت: تحصيل، تعديل دفعة، حذف دفعة، أو إلغاء دفعات قسط.
+///
+/// المبالغ والأقساط وحالة العقد (Active ↔ Completed) بتتحسب على السيرفر،
+/// فاللي بيسمع لازم يحمّل من جديد.
+class ContractPaymentsChanged extends ContractChange {
+  final int id;
+
+  const ContractPaymentsChanged(this.id, {super.clientId});
+
+  @override
+  List<Object?> get props => [id, clientId];
+}
+
 /// طلب عميل اتحوّل لعقد أو أكتر (عقد لكل صنف).
 class ContractsCreatedFromOrder extends ContractChange {
   final int orderId;

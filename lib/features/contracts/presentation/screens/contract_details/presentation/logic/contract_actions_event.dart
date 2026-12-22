@@ -1,9 +1,10 @@
 import 'package:equatable/equatable.dart';
 
 /// أكشنز العقد اللي محتاجة `Clients.FullAccess`.
-enum ContractAction { cancel, delete }
+enum ContractAction { cancel, delete, deletePayment, cancelInstallmentPayments }
 
 sealed class ContractActionsEvent extends Equatable {
+  /// رقم العقد.
   final int id;
 
   /// العميل صاحب العقد — عشان شاشة العميل تتحدّث.
@@ -31,4 +32,39 @@ class DeleteContractEvent extends ContractActionsEvent {
 
   @override
   ContractAction get action => ContractAction.delete;
+}
+
+/// حذف دفعة تحصيل: الفلوس بترجع من الخزنة وباقي الدفعات بيتوزع من جديد.
+class DeletePaymentEvent extends ContractActionsEvent {
+  /// `payments[].id`.
+  final int voucherId;
+
+  const DeletePaymentEvent(
+    super.id, {
+    required this.voucherId,
+    super.clientId,
+  });
+
+  @override
+  ContractAction get action => ContractAction.deletePayment;
+
+  @override
+  List<Object?> get props => [...super.props, voucherId];
+}
+
+/// إلغاء كل الدفعات اللي لمست قسط معيّن.
+class CancelInstallmentPaymentsEvent extends ContractActionsEvent {
+  final int installmentId;
+
+  const CancelInstallmentPaymentsEvent(
+    super.id, {
+    required this.installmentId,
+    super.clientId,
+  });
+
+  @override
+  ContractAction get action => ContractAction.cancelInstallmentPayments;
+
+  @override
+  List<Object?> get props => [...super.props, installmentId];
 }

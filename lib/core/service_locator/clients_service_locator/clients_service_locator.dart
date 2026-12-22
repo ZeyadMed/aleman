@@ -3,6 +3,7 @@ import 'package:aleman/features/clients/presentation/screens/blacklist/data/blac
 import 'package:aleman/features/clients/presentation/screens/blacklist/presentation/logic/blacklist_bloc.dart';
 import 'package:aleman/features/clients/presentation/screens/client_details/data/client_details_data_source.dart';
 import 'package:aleman/features/clients/presentation/screens/client_details/presentation/logic/client_actions_bloc.dart';
+import 'package:aleman/features/clients/presentation/screens/client_details/presentation/logic/client_collect_bloc.dart';
 import 'package:aleman/features/clients/presentation/screens/client_details/presentation/logic/client_contracts_bloc.dart';
 import 'package:aleman/features/clients/presentation/screens/client_details/presentation/logic/client_details_bloc.dart';
 import 'package:aleman/features/clients/presentation/screens/client_details/presentation/logic/client_statement_bloc.dart';
@@ -54,6 +55,9 @@ class ClientsServiceLocator {
     );
     getIt.registerFactory<ClientActionsBloc>(
       () => ClientActionsBloc(getIt(), getIt()),
+    );
+    getIt.registerFactory<ClientCollectBloc>(
+      () => ClientCollectBloc(getIt()),
     );
     getIt.registerFactory<ClientFormBloc>(
       () => ClientFormBloc(getIt(), getIt()),

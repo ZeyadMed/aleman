@@ -50,6 +50,20 @@ abstract interface class Endpoints {
   static String contractCancel(int id) =>
       '/api/dashboard/contracts/$id/cancel';
 
+  // ─── Installments (الأقساط والتحصيل) ─────────────────────────
+  // ⚠️ المسار `/api/installments` مش `/api/dashboard`.
+
+  /// `POST` تحصيل دفعة على العقد — السيرفر بيوزّعها على الأقساط بالترتيب.
+  static const String installmentsPay = '/api/installments/pay';
+
+  /// `PUT` تعديل دفعة، و`DELETE` حذفها. [voucherId] = `payments[].id`.
+  static String installmentPayment(int voucherId) =>
+      '/api/installments/payments/$voucherId';
+
+  /// `POST` إلغاء كل الدفعات اللي لمست القسط ده.
+  static String installmentCancelPayment(int installmentId) =>
+      '/api/installments/$installmentId/cancel-payment';
+
   // ─── Dashboard · Lookups ────────────────────────────────────
   static const String productsLookup = '/api/dashboard/products/lookup';
   static const String warehousesLookup = '/api/dashboard/warehouses/lookup';

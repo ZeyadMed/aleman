@@ -9,10 +9,11 @@ import '../../../../../../../core/widgets/widgets.dart';
 import '../logic/contract_actions_bloc.dart';
 import '../logic/contract_details_bloc.dart';
 
-/// الرسايل والتنقّل الناتجة عن إلغاء وحذف العقد وتحديث البيانات.
+/// الرسايل والتنقّل الناتجة عن أكشنز العقد والدفعات وتحديث البيانات.
 ///
-/// بعد الإلغاء التفاصيل بتتحمّل تاني لوحدها (عن طريق
-/// `ContractsChangeNotifier`)، وبعد الحذف الشاشة بتتقفل.
+/// بعد الإلغاء أو حذف دفعة أو إلغاء دفعات قسط التفاصيل بتتحمّل تاني
+/// لوحدها (عن طريق `ContractsChangeNotifier`)، وبعد حذف العقد الشاشة
+/// بتتقفل.
 class ContractDetailsListener extends StatelessWidget {
   const ContractDetailsListener({super.key, required this.child});
 
@@ -38,6 +39,16 @@ class ContractDetailsListener extends StatelessWidget {
         } else {
           context.go(AppRouter.contracts);
         }
+
+      // التفاصيل بتتحمّل تاني لوحدها (الأقساط اتوزعت من جديد).
+      case ContractAction.deletePayment:
+        AppSnack.success(context, 'installments.payment_deleted'.tr());
+
+      case ContractAction.cancelInstallmentPayments:
+        AppSnack.success(
+          context,
+          'installments.installment_payments_cancelled'.tr(),
+        );
 
       case null:
         break;

@@ -417,7 +417,6 @@
   },
   "contracts": {
     "details_title": "تفاصيل العقد",
-    "coming_soon": "هذه الشاشة قيد التطوير وستتوفر قريباً",
     "title": "المبيعات",
     "search_hint": "ابحث باسم العميل أو رقم العقد",
     "filters": "الفلاتر",
@@ -450,7 +449,6 @@
     "installments_progress": "{paid}/{total} قسط",
     "next_installment": "القسط القادم (رقم {n})",
     "collect": "تحصيل",
-    "collect_title": "تحصيل قسط",
     "tab_installments": "الأقساط",
     "tab_payments": "الدفعات",
     "tab_items": "الأصناف",
@@ -458,7 +456,6 @@
     "installment_paid_of": "مدفوع {paid} · متبقي {remaining}",
     "voucher_no": "سند رقم {no}",
     "cancel_installment_payments": "إلغاء دفعات القسط",
-    "feature_coming_soon": "هذه الميزة ستتوفر قريباً",
     "no_installments": "لا توجد أقساط",
     "no_installments_cash": "عقد كاش مدفوع بالكامل، لا توجد أقساط.",
     "no_payments": "لا توجد دفعات",
@@ -674,5 +671,94 @@
     "warehouse_hint": "المخزن الذي ستُخصم منه الأصناف.",
     "converted": "تم تحويل الطلب",
     "contracts_created": "تم إنشاء {n} عقد"
+  },
+  "installments": {
+    "collect_title": "تحصيل دفعة",
+    "edit_title": "تعديل دفعة {no}",
+    "edit_title_plain": "تعديل دفعة",
+    "remaining_on_contract": "المتبقي على العقد: {amount}",
+    "overdue_amount": "المتأخر: {amount}",
+    "amount": "المبلغ",
+    "quick_next": "القسط القادم ({amount})",
+    "quick_overdue": "المتأخر ({amount})",
+    "quick_full": "سداد كامل ({amount})",
+    "preview_title": "توزيع الدفعة على الأقساط",
+    "preview_empty": "أدخل المبلغ لمعاينة توزيعه على الأقساط.",
+    "preview_line": "قسط {n} ← {amount}",
+    "completes": "يكتمل",
+    "partial": "جزئي",
+    "preview_excess": "المبلغ أكبر من المتبقي على العقد بـ {amount}.",
+    "preview_edit_note": "بعد التعديل يُعاد توزيع كل الدفعات على الأقساط بترتيب التاريخ.",
+    "date": "تاريخ التحصيل",
+    "method_title": "طريقة الدفع",
+    "method": {
+      "cash": "كاش",
+      "bank_transfer": "تحويل بنكي",
+      "wallet": "محفظة إلكترونية",
+      "other": "أخرى"
+    },
+    "confirm": "تأكيد التحصيل",
+    "save_changes": "حفظ التعديلات",
+    "confirm_title": "تأكيد التحصيل",
+    "confirm_body": "تحصيل {amount} إلى {treasury}؟",
+    "confirm_edit_title": "تعديل الدفعة",
+    "confirm_edit_body": "تعديل الدفعة إلى {amount} في {treasury}؟ سيُعاد توزيع كل الدفعات على الأقساط.",
+    "default_treasury": "الخزنة",
+    "success_title": "تم التحصيل ✓",
+    "success_edit_title": "تم تعديل الدفعة ✓",
+    "voucher": "رقم السند",
+    "covered_title": "الأقساط التي غطّتها الدفعة",
+    "covered_line": "قسط {n}",
+    "remaining_after": "المتبقي على العقد",
+    "send_whatsapp": "إرسال إيصال واتساب",
+    "share_pdf": "طباعة / مشاركة PDF",
+    "done": "تم",
+    "receipt_message": "تم استلام {amount} من {client} – عقد #{id} – سند {voucher} – المتبقي: {remaining}",
+    "receipt": {
+      "title": "إيصال استلام دفعة",
+      "client": "العميل",
+      "contract": "العقد",
+      "voucher": "رقم السند",
+      "date": "التاريخ",
+      "amount": "المبلغ المستلم",
+      "treasury": "الخزنة",
+      "method": "طريقة الدفع",
+      "notes": "ملاحظات",
+      "remaining": "المتبقي على العقد",
+      "covered": "الأقساط التي غطّتها الدفعة",
+      "col_installment": "القسط",
+      "col_amount": "المبلغ"
+    },
+    "blocked": {
+      "closed": "العقد مكتمل أو ملغي ولا يمكن التحصيل عليه",
+      "fully_paid": "كل أقساط العقد تم سدادها بالفعل.",
+      "payment_not_editable": "لا يمكن تعديل هذه الدفعة.",
+      "payment_not_found": "الدفعة غير موجودة، ربما تم حذفها."
+    },
+    "errors": {
+      "contract_closed": "العقد مكتمل أو ملغي ولا يمكن التحصيل عليه",
+      "amount_exceeds": "المبلغ يتجاوز الرصيد المتبقي على العقد ({amount})"
+    },
+    "delete_payment": {
+      "title": "حذف الدفعة؟",
+      "body": "سيتم حذف الدفعة ({amount}) وخصمها من {treasury}، وإعادة توزيع باقي الدفعات. هل أنت متأكد؟"
+    },
+    "payment_deleted": "تم حذف الدفعة",
+    "cancel_installment": {
+      "title": "إلغاء دفعات القسط {n}؟",
+      "body": "سيتم إلغاء الدفعات:",
+      "line": "• سند {voucher} ({amount})",
+      "wider_note": "تنبيه: قيمة السند قد تكون أكبر من قيمة القسط، لأن الدفعة الواحدة قد تغطي أكثر من قسط. سيتم إلغاء الدفعة بالكامل ثم إعادة توزيع الباقي على الأقساط.",
+      "tip": "الأدق: احذف الدفعة المطلوبة من تبويب «الدفعات».",
+      "confirm": "إلغاء الدفعات"
+    },
+    "installment_payments_cancelled": "تم إلغاء دفعات القسط",
+    "collect": "تحصيل",
+    "pick_contract": {
+      "title": "اختر العقد",
+      "subtitle": "العميل لديه أكثر من عقد نشط.",
+      "remaining": "المتبقي {amount}"
+    },
+    "no_active_contracts": "لا توجد عقود نشطة للتحصيل عليها."
   }
 }

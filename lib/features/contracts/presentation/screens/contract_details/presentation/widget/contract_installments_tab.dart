@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../../core/enum/app_enums.dart';
@@ -9,12 +10,15 @@ import '../../../../../../../core/permissions/permissions.dart';
 import '../../../../../../../core/service_locator/init/init.dart';
 import '../../../../../../../core/theme/app_colors.dart';
 import '../../../../../../../core/theme/app_text_theme.dart';
-import '../../../../../../../core/widgets/widgets.dart';
 import '../../../../../models/contract_details_model.dart';
 import '../../../../shared/contract_badges.dart';
+import '../logic/contract_actions_bloc.dart';
+import 'contract_confirm_dialogs.dart';
 import 'contract_tab_empty.dart';
 
 /// تبويب "الأقساط": جدول الأقساط، وكل قسط فيه دفعات بيتفتح يعرضها.
+///
+/// الضغطة الطويلة على قسط مدفوع منه حاجة بتلغي كل الدفعات اللي لمسته.
 ///
 /// بيرجع sliver لأنه جزء من `CustomScrollView` الشاشة.
 class ContractInstallmentsTab extends StatelessWidget {
@@ -42,17 +46,20 @@ class ContractInstallmentsTab extends StatelessWidget {
       sliver: SliverList.separated(
         itemCount: installments.length,
         separatorBuilder: (_, _) => SizedBox(height: 8.h),
-        itemBuilder: (context, index) =>
-            _InstallmentCard(installment: installments[index]),
+        itemBuilder: (context, index) => _InstallmentCard(
+          installment: installments[index],
+          details: details,
+        ),
       ),
     );
   }
 }
 
 class _InstallmentCard extends StatefulWidget {
-  const _InstallmentCard({required this.installment});
+  const _InstallmentCard({required this.installment, required this.details});
 
   final ContractInstallment installment;
+  final ContractDetails details;
 
   @override
   State<_InstallmentCard> createState() => _InstallmentCardState();
@@ -65,10 +72,18 @@ class _InstallmentCardState extends State<_InstallmentCard> {
 
   bool get _hasParts => _installment.parts.isNotEmpty;
 
-  /// الضغطة الطويلة: "إلغاء دفعات القسط" — للقسط اللي اتدفع فيه حاجة.
+  /// "إلغاء دفعات القسط": للقسط اللي اتدفع فيه حاجة، في عقد مش ملغي.
+  bool get _canCancelPayments =>
+      getIt<PermissionsService>().canManageContracts &&
+      _installment.paidAmount > 0 &&
+      _installment.parts.isNotEmpty &&
+      widget.details.contract.status != ContractStatus.cancelled;
+
+  /// الضغطة الطويلة: قايمة فيها "إلغاء دفعات القسط"، وبعدها تأكيد بيوضّح
+  /// السندات اللي هتتلغي.
   Future<void> _showActions() async {
-    final canManage = getIt<PermissionsService>().canManageContracts;
-    if (!canManage || _installment.paidAmount <= 0) return;
+    if (!_canCancelPayments) return;
+    final bloc = context.read<ContractActionsBloc>();
 
     final selected = await showModalBottomSheet<bool>(
       context: context,
@@ -92,10 +107,22 @@ class _InstallmentCardState extends State<_InstallmentCard> {
       ),
     );
 
-    // إلغاء الدفعات جزء من شاشة التحصيل (المرحلة الجاية).
-    if (selected == true && mounted) {
-      AppSnack.info(context, 'contracts.feature_coming_soon'.tr());
-    }
+    if (selected != true || !mounted) return;
+
+    final confirmed = await CancelInstallmentPaymentsDialog.show(
+      context,
+      installment: _installment,
+    );
+    if (!confirmed) return;
+
+    final details = widget.details;
+    bloc.add(
+      CancelInstallmentPaymentsEvent(
+        details.id,
+        installmentId: _installment.id,
+        clientId: details.client.id,
+      ),
+    );
   }
 
   @override
@@ -107,7 +134,7 @@ class _InstallmentCardState extends State<_InstallmentCard> {
       borderRadius: BorderRadius.circular(12.r),
       child: InkWell(
         onTap: _hasParts ? () => setState(() => _expanded = !_expanded) : null,
-        onLongPress: _showActions,
+        onLongPress: _canCancelPayments ? _showActions : null,
         borderRadius: BorderRadius.circular(12.r),
         child: Container(
           padding: EdgeInsets.all(12.w),

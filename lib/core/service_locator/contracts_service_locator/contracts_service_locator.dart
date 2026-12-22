@@ -1,8 +1,10 @@
 import 'package:aleman/features/contracts/data/contract_lookups_data_source.dart';
+import 'package:aleman/features/contracts/data/installments_data_source.dart';
 import 'package:aleman/features/contracts/models/contract_change.dart';
 import 'package:aleman/features/contracts/presentation/screens/client_orders/data/client_orders_data_source.dart';
 import 'package:aleman/features/contracts/presentation/screens/client_orders/presentation/logic/client_order_actions_bloc.dart';
 import 'package:aleman/features/contracts/presentation/screens/client_orders/presentation/logic/client_orders_bloc.dart';
+import 'package:aleman/features/contracts/presentation/screens/contract_collect/presentation/logic/contract_collect_bloc.dart';
 import 'package:aleman/features/contracts/presentation/screens/contract_details/data/contract_details_data_source.dart';
 import 'package:aleman/features/contracts/presentation/screens/contract_details/presentation/logic/contract_actions_bloc.dart';
 import 'package:aleman/features/contracts/presentation/screens/contract_details/presentation/logic/contract_details_bloc.dart';
@@ -14,7 +16,7 @@ import 'package:aleman/features/contracts/presentation/screens/contracts_list/pr
 import 'package:aleman/features/contracts/presentation/shared/logic/contract_lookups_bloc.dart';
 import 'package:get_it/get_it.dart';
 
-/// موديول العقود (المبيعات) وطلبات العملاء.
+/// موديول العقود (المبيعات) والتحصيل وطلبات العملاء.
 ///
 /// DataSource → `registerLazySingleton`، Bloc → `registerFactory`
 /// (كل شاشة تاخد instance جديد). محتاج `ClientsServiceLocator` قبله
@@ -44,6 +46,9 @@ class ContractsServiceLocator {
     getIt.registerLazySingleton<ClientOrdersDataSource>(
       () => ClientOrdersDataSourceImpl(getIt()),
     );
+    getIt.registerLazySingleton<InstallmentsDataSource>(
+      () => InstallmentsDataSourceImpl(getIt()),
+    );
 
     // ─── Blocs ────────────────────────────────────────────────
     getIt.registerFactory<ContractLookupsBloc>(
@@ -56,7 +61,10 @@ class ContractsServiceLocator {
       () => ContractDetailsBloc(getIt(), getIt()),
     );
     getIt.registerFactory<ContractActionsBloc>(
-      () => ContractActionsBloc(getIt(), getIt()),
+      () => ContractActionsBloc(getIt(), getIt(), getIt()),
+    );
+    getIt.registerFactory<ContractCollectBloc>(
+      () => ContractCollectBloc(getIt(), getIt()),
     );
     getIt.registerFactory<ContractFormBloc>(
       () => ContractFormBloc(getIt(), getIt()),

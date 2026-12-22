@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../../../core/enum/app_enums.dart';
 import '../../../../../../../core/enum/status.dart';
 import '../../../../../../../core/extensions/extensions.dart';
 import '../../../../../../../core/permissions/permissions.dart';
@@ -94,12 +95,20 @@ class ClientContractsTab extends StatelessWidget {
                   }
 
                   final contract = contracts[index];
+                  final canCollect = permissions.canManageContracts &&
+                      contract.status == ContractStatus.active &&
+                      contract.remainingAmount > 0;
                   return ClientContractCard(
                     contract: contract,
                     showPurchasePrice: permissions.canViewPurchasePrice,
                     onTap: () => context.push(
                       AppRouter.contractDetailsPath(contract.id),
                     ),
+                    onCollect: canCollect
+                        ? () => context.push(
+                              AppRouter.contractCollectPath(contract.id),
+                            )
+                        : null,
                   );
                 },
               );

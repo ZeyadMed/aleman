@@ -106,6 +106,18 @@ class ContractDetails extends Equatable {
   /// الحذف: لازم يكون ملغي الأول.
   bool get isDeletable => contract.status == ContractStatus.cancelled;
 
+  /// التحصيل: العقد نشط وعليه باقي. المكتمل والملغي السيرفر بيرفضهم.
+  bool get canCollect =>
+      contract.status == ContractStatus.active && summary.totalRemaining > 0;
+
+  /// دفعة برقم السند (`payments[].id`)، و`null` لو مش موجودة.
+  ContractPayment? paymentById(int id) {
+    for (final payment in payments) {
+      if (payment.id == id) return payment;
+    }
+    return null;
+  }
+
   ContractDetails copyWith({ContractInfo? contract}) => ContractDetails(
         contract: contract ?? this.contract,
         items: items,

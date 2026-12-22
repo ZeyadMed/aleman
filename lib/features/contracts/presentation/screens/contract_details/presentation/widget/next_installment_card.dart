@@ -5,12 +5,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../../../core/extensions/extensions.dart';
 import '../../../../../../../core/helpers/helpers.dart';
+import '../../../../../../../core/permissions/permissions.dart';
 import '../../../../../../../core/router/app_router.dart';
+import '../../../../../../../core/service_locator/init/init.dart';
 import '../../../../../../../core/theme/app_colors.dart';
 import '../../../../../../../core/theme/app_text_theme.dart';
 import '../../../../../models/contract_details_model.dart';
 
 /// القسط القادم وزرار "تحصيل" — بيفتح شاشة التحصيل والمبلغ متعبّي.
+///
+/// الزرار محتاج `Clients.FullAccess`؛ من غيرها الكارت بيعرض القسط بس.
 class NextInstallmentCard extends StatelessWidget {
   const NextInstallmentCard({
     super.key,
@@ -25,10 +29,16 @@ class NextInstallmentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final horizontal = context.contentHorizontalPadding(16.w);
     final due = installment.dueDate;
-    final isLate = due != null && due.isBefore(DateUtils.dateOnly(DateTime.now()));
+    final isLate =
+        due != null && due.isBefore(DateUtils.dateOnly(DateTime.now()));
 
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(horizontal, 12.h, horizontal, 4.h),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        horizontal,
+        12.h,
+        horizontal,
+        4.h,
+      ),
       child: Container(
         padding: EdgeInsets.all(14.w),
         decoration: BoxDecoration(
@@ -89,25 +99,30 @@ class NextInstallmentCard extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 12.h),
-            ElevatedButton.icon(
-              onPressed: () => context.push(
-                AppRouter.contractCollectPath(
-                  contractId,
-                  amount: installment.amount,
+            if (getIt<PermissionsService>().canManageContracts) ...[
+              SizedBox(height: 12.h),
+              ElevatedButton.icon(
+                onPressed: () => context.push(
+                  AppRouter.contractCollectPath(
+                    contractId,
+                    amount: installment.amount,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.mainAppColor,
+                  foregroundColor: Colors.white,
+                  minimumSize: Size(double.infinity, 48.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                icon: Icon(Icons.payments_outlined, size: 20.sp),
+                label: Text(
+                  'contracts.collect'.tr(),
+                  style: AppTextTheme.button,
                 ),
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.mainAppColor,
-                foregroundColor: Colors.white,
-                minimumSize: Size(double.infinity, 48.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-              ),
-              icon: Icon(Icons.payments_outlined, size: 20.sp),
-              label: Text('contracts.collect'.tr(), style: AppTextTheme.button),
-            ),
+            ],
           ],
         ),
       ),

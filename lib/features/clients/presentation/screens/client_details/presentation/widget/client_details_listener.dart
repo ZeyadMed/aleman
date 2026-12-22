@@ -10,10 +10,12 @@ import '../../../../../../../core/router/app_router.dart';
 import '../../../../../../../core/service_locator/init/init.dart';
 import '../../../../../../contracts/models/contract_change.dart';
 import '../logic/client_actions_bloc.dart';
+import '../logic/client_collect_bloc.dart';
 import '../logic/client_contracts_bloc.dart';
 import '../logic/client_details_bloc.dart';
 import '../logic/client_statement_bloc.dart';
 import '../../../../../../../core/widgets/widgets.dart';
+import 'collect_contract_picker_sheet.dart';
 
 /// الرسايل والتنقّل الناتجة عن أكشنز العميل وتحديث البيانات.
 ///
@@ -103,10 +105,38 @@ class _ClientDetailsListenerState extends State<ClientDetailsListener> {
     }
   }
 
+  /// زرار "تحصيل" على مستوى العميل: مفيش عقد نشط → رسالة، عقد واحد →
+  /// شاشة التحصيل على طول، أكتر → يختار العقد الأول.
+  Future<void> _onCollect(BuildContext context, ClientCollectState state) async {
+    if (state.status == Status.failure) {
+      AppSnack.error(context, state.errorMessage ?? 'common.error'.tr());
+      return;
+    }
+    if (state.status != Status.success) return;
+
+    final contracts = state.data ?? const [];
+    if (contracts.isEmpty) {
+      AppSnack.info(context, 'installments.no_active_contracts'.tr());
+      return;
+    }
+
+    final contract = contracts.length == 1
+        ? contracts.first
+        : await CollectContractPickerSheet.show(context, contracts: contracts);
+    if (contract == null || !context.mounted) return;
+
+    await context.push(AppRouter.contractCollectPath(contract.id));
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocListener(
       listeners: [
+        BlocListener<ClientCollectBloc, ClientCollectState>(
+          listenWhen: (previous, current) =>
+              previous.status != current.status,
+          listener: _onCollect,
+        ),
         BlocListener<ClientActionsBloc, ClientActionsState>(
           listenWhen: (previous, current) =>
               previous.status != current.status,

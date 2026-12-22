@@ -162,9 +162,11 @@ class ContractsListBloc extends Bloc<ContractsListEvent, ContractsListState> {
     Emitter<ContractsListState> emit,
   ) async {
     switch (event.change) {
-      // عقد جديد أو متعدّل: المبالغ والحالة بتتحسب على السيرفر، فبنعيد
-      // التحميل من غير ما نفضّي الليستة.
-      case ContractSaved() || ContractsCreatedFromOrder():
+      // عقد جديد أو متعدّل أو دفعاته اتغيّرت: المبالغ والحالة بتتحسب على
+      // السيرفر، فبنعيد التحميل من غير ما نفضّي الليستة.
+      case ContractSaved() ||
+            ContractsCreatedFromOrder() ||
+            ContractPaymentsChanged():
         await _reload(emit, keepItems: true);
 
       // الإلغاء بيرد المقدم ويمسح الجدول — بنحدّث الحالة محلياً عشان

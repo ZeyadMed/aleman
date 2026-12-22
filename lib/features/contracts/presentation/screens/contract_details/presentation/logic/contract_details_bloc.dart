@@ -34,7 +34,8 @@ class ContractDetailsBloc
         .where(
           (change) => switch (change) {
             ContractSaved(:final id) ||
-            ContractCancelled(:final id) =>
+            ContractCancelled(:final id) ||
+            ContractPaymentsChanged(:final id) =>
               id == _contractId,
             _ => false,
           },

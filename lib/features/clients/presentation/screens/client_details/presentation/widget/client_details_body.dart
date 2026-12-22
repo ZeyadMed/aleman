@@ -4,9 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../../core/enum/status.dart';
+import '../../../../../../../core/permissions/permissions.dart';
+import '../../../../../../../core/service_locator/init/init.dart';
 import '../logic/client_contracts_bloc.dart';
 import '../logic/client_details_bloc.dart';
 import '../logic/client_statement_bloc.dart';
+import 'client_collect_button.dart';
 import 'client_contracts_tab.dart';
 import 'client_details_app_bar.dart';
 import 'client_details_header.dart';
@@ -106,6 +109,11 @@ class ClientDetailsBody extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: ClientDetailsHeader(client: details.client),
                 ),
+                if (getIt<PermissionsService>().canManageContracts &&
+                    details.totalContractsCount > 0)
+                  SliverToBoxAdapter(
+                    child: ClientCollectButton(clientId: clientId),
+                  ),
                 SliverToBoxAdapter(child: ClientDetailsStats(details: details)),
                 ClientDetailsTabBar(onChanged: onTabChanged),
                 if (tab == ClientDetailsTabs.info)

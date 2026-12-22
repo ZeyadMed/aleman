@@ -39,6 +39,79 @@ abstract final class CancelContractDialog {
   }
 }
 
+/// تأكيد حذف دفعة تحصيل: الفلوس بتتخصم من الخزنة وباقي الدفعات بيتوزع
+/// من جديد.
+abstract final class DeletePaymentDialog {
+  const DeletePaymentDialog._();
+
+  static Future<bool> show(
+    BuildContext context, {
+    required ContractPayment payment,
+  }) {
+    return AppConfirmDialog.show(
+      context,
+      title: 'installments.delete_payment.title'.tr(),
+      message: 'installments.delete_payment.body'.tr(
+        namedArgs: {
+          'amount': AppFormat.money(payment.amount),
+          'treasury':
+              payment.treasuryName ?? 'installments.default_treasury'.tr(),
+        },
+      ),
+      confirmLabel: 'common.delete'.tr(),
+      color: AppColors.error,
+    );
+  }
+}
+
+/// تأكيد إلغاء كل الدفعات اللي لمست القسط.
+///
+/// بيعرض السندات اللي هتتلغي بقيمتها **الكاملة** (`voucherTotal`)، وبينبّه
+/// لو سند منهم أكبر من الجزء اللي راح للقسط ده — يعني مغطّي أقساط تانية
+/// وهيتلغي كله. وبيشجّع على "حذف دفعة" من تبويب الدفعات لأنه أدق.
+abstract final class CancelInstallmentPaymentsDialog {
+  const CancelInstallmentPaymentsDialog._();
+
+  static Future<bool> show(
+    BuildContext context, {
+    required ContractInstallment installment,
+  }) {
+    // نفس السند ممكن يظهر مرتين لو اتقسم على نفس القسط.
+    final vouchers = <int, InstallmentPart>{
+      for (final part in installment.parts) part.voucherId: part,
+    }.values.toList();
+    final coversOthers = installment.parts.any(
+      (part) => part.voucherTotal > part.amount,
+    );
+
+    return AppConfirmDialog.show(
+      context,
+      title: 'installments.cancel_installment.title'
+          .tr(namedArgs: {'n': '${installment.sequence}'}),
+      message: [
+        'installments.cancel_installment.body'.tr(),
+        for (final part in vouchers)
+          'installments.cancel_installment.line'.tr(
+            namedArgs: {
+              'voucher': part.voucherNumber.isEmpty
+                  ? '#${part.voucherId}'
+                  : part.voucherNumber,
+              'amount': AppFormat.money(part.voucherTotal),
+            },
+          ),
+        if (coversOthers) ...[
+          '',
+          'installments.cancel_installment.wider_note'.tr(),
+        ],
+        '',
+        'installments.cancel_installment.tip'.tr(),
+      ].join('\n'),
+      confirmLabel: 'installments.cancel_installment.confirm'.tr(),
+      color: AppColors.error,
+    );
+  }
+}
+
 /// تأكيد الحذف النهائي للعقد الملغي.
 abstract final class DeleteContractDialog {
   const DeleteContractDialog._();

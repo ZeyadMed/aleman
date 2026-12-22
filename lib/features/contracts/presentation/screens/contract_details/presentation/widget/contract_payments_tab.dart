@@ -1,19 +1,27 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../../../../core/enum/app_enums.dart';
 import '../../../../../../../core/extensions/extensions.dart';
 import '../../../../../../../core/helpers/helpers.dart';
 import '../../../../../../../core/permissions/permissions.dart';
+import '../../../../../../../core/router/app_router.dart';
 import '../../../../../../../core/service_locator/init/init.dart';
 import '../../../../../../../core/theme/app_colors.dart';
 import '../../../../../../../core/theme/app_text_theme.dart';
 import '../../../../../../../core/widgets/widgets.dart';
 import '../../../../../models/contract_details_model.dart';
+import '../logic/contract_actions_bloc.dart';
+import 'contract_confirm_dialogs.dart';
 import 'contract_tab_empty.dart';
 
 /// تبويب "الدفعات": سندات القبض على العقد (المقدم وتحصيل الأقساط).
+///
+/// دفعة التحصيل بتتعدّل لو `canEdit` وبتتحذف لو `canDelete` (بيرجعوا من
+/// السيرفر)، والاتنين محتاجين `Clients.FullAccess`.
 class ContractPaymentsTab extends StatelessWidget {
   const ContractPaymentsTab({super.key, required this.details});
 
@@ -38,22 +46,44 @@ class ContractPaymentsTab extends StatelessWidget {
       sliver: SliverList.separated(
         itemCount: payments.length,
         separatorBuilder: (_, _) => SizedBox(height: 8.h),
-        itemBuilder: (context, index) =>
-            _PaymentCard(payment: payments[index], canManage: canManage),
+        itemBuilder: (context, index) => _PaymentCard(
+          payment: payments[index],
+          details: details,
+          canManage: canManage,
+        ),
       ),
     );
   }
 }
 
 class _PaymentCard extends StatelessWidget {
-  const _PaymentCard({required this.payment, required this.canManage});
+  const _PaymentCard({
+    required this.payment,
+    required this.details,
+    required this.canManage,
+  });
 
   final ContractPayment payment;
+  final ContractDetails details;
   final bool canManage;
 
-  /// تعديل وحذف الدفعات جزء من شاشة التحصيل (المرحلة الجاية).
-  void _comingSoon(BuildContext context) =>
-      AppSnack.info(context, 'contracts.feature_coming_soon'.tr());
+  /// نفس فورم التحصيل متعبّي بالدفعة. التفاصيل بتتحدّث لوحدها بعد الحفظ.
+  void _edit(BuildContext context) =>
+      context.push(AppRouter.contractPaymentEditPath(details.id, payment.id));
+
+  Future<void> _delete(BuildContext context) async {
+    final bloc = context.read<ContractActionsBloc>();
+    final confirmed = await DeletePaymentDialog.show(context, payment: payment);
+    if (!confirmed) return;
+
+    bloc.add(
+      DeletePaymentEvent(
+        details.id,
+        voucherId: payment.id,
+        clientId: details.client.id,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -148,13 +178,13 @@ class _PaymentCard extends StatelessWidget {
               children: [
                 if (payment.canEdit)
                   TextButton.icon(
-                    onPressed: () => _comingSoon(context),
+                    onPressed: () => _edit(context),
                     icon: Icon(Icons.edit_outlined, size: 16.sp),
                     label: Text('common.edit'.tr(), style: AppTextTheme.caption),
                   ),
                 if (payment.canDelete)
                   TextButton.icon(
-                    onPressed: () => _comingSoon(context),
+                    onPressed: () => _delete(context),
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.error,
                     ),

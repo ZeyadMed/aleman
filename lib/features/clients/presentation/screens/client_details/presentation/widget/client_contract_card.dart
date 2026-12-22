@@ -15,11 +15,15 @@ class ClientContractCard extends StatelessWidget {
     super.key,
     required this.contract,
     required this.onTap,
+    this.onCollect,
     this.showPurchasePrice = false,
   });
 
   final ClientContract contract;
   final VoidCallback onTap;
+
+  /// زرار "تحصيل" — `null` بيخفيه (عقد مش نشط أو مفيش صلاحية).
+  final VoidCallback? onCollect;
 
   /// `purchasePrice` (تكلفة العقد) للأدمن بس.
   final bool showPurchasePrice;
@@ -102,6 +106,25 @@ class ClientContractCard extends StatelessWidget {
               ),
               SizedBox(height: 8.h),
               _Meta(contract: contract, showPurchasePrice: showPurchasePrice),
+              if (onCollect != null) ...[
+                SizedBox(height: 10.h),
+                ElevatedButton.icon(
+                  onPressed: onCollect,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.mainAppColor,
+                    foregroundColor: Colors.white,
+                    minimumSize: Size(double.infinity, 40.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                  ),
+                  icon: Icon(Icons.payments_outlined, size: 18.sp),
+                  label: Text(
+                    'installments.collect'.tr(),
+                    style: AppTextTheme.buttonSmall,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
