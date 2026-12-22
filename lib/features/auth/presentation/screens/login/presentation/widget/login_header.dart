@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../../core/theme/app_colors.dart';
 import '../../../../../../../core/theme/app_text_theme.dart';
 
+/// رأس شاشة الدخول: اللوجو واسم التطبيق على خلفية متدرّجة.
 class LoginHeader extends StatelessWidget {
   const LoginHeader({super.key});
 
@@ -14,24 +15,25 @@ class LoginHeader extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(
         22.w,
-        MediaQuery.of(context).padding.top + 32.h,
+        MediaQuery.of(context).padding.top + 28.h,
         22.w,
-        30.h,
+        28.h,
       ),
       decoration: const BoxDecoration(gradient: AppColors.mainGradient),
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Positioned(
+          PositionedDirectional(
             top: -40.h,
-            right: -40.w,
+            start: -40.w,
             child: Container(
-              width: 140.w,
-              height: 140.h,
+              width: 140.r,
+              height: 140.r,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.07),
-                  width: 30,
+                  color: AppColors.whiteColor.withValues(alpha: 0.07),
+                  width: 30.r,
                 ),
               ),
             ),
@@ -40,27 +42,31 @@ class LoginHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 54.w,
-                height: 54.h,
+                width: 72.r,
+                height: 72.r,
+                padding: EdgeInsets.all(8.r),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(14.r),
+                  color: AppColors.whiteColor,
+                  borderRadius: BorderRadius.circular(18.r),
                 ),
-                child: Icon(
-                  Icons.business_rounded,
-                  color: Colors.white,
-                  size: 28.sp,
+                child: Image.asset(
+                  'assets/svg/logo_app.png',
+                  fit: BoxFit.contain,
                 ),
               ),
               SizedBox(height: 14.h),
               Text(
                 'auth.title'.tr(),
-                style: AppTextTheme.h1.copyWith(color: Colors.white),
+                style: AppTextTheme.h1.copyWith(color: AppColors.whiteColor),
               ),
               SizedBox(height: 4.h),
               Text(
                 'auth.subtitle'.tr(),
-                style: AppTextTheme.bodySmall.copyWith(color: Colors.white70),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextTheme.bodySmall.copyWith(
+                  color: AppColors.whiteColor.withValues(alpha: 0.75),
+                ),
               ),
             ],
           ),

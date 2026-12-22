@@ -6,6 +6,9 @@ part of 'permissions.dart';
 abstract final class AppPermissions {
   const AppPermissions._();
 
+  // ─── الرئيسية ─────────────────────────────────────────────
+  static const String dashboardView = 'Dashboard.View';
+
   // ─── العملاء ──────────────────────────────────────────────
   static const String clientsView = 'Clients.View';
   static const String clientsFullAccess = 'Clients.FullAccess';

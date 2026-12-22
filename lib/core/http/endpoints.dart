@@ -3,19 +3,29 @@ part of 'http.dart';
 abstract interface class Endpoints {
   static const String baseUrl = 'https://amantheone.runasp.net';
 
-  // ─── Supplier auth ──────────────────────────────────────────
-  static const String requestOtp = '/api/supplier/auth/request-otp';
-  static const String verifyOtp = '/api/supplier/auth/verify-otp';
-  
-  static const String refreshToken =
-      "https://amantheone.runasp.net/api/auth/refresh-token";
-  static const String dashboardSummary = '/api/supplier/dashboard-summary';
-  static const String invoices = '/api/supplier/invoices';
-  static const String recentInvoices = '/api/supplier/invoices/recent';
-  static String invoiceDetail(int id) => '/api/supplier/invoices/$id';
-  static const String statement = '/api/supplier/statement';
-  static const String getProfile = '/api/supplier/profile';
-  static const String logout = "https://amantheone.runasp.net/api/auth/logout";
+  // ─── Auth ───────────────────────────────────────────────────
+  static const String login = '/api/dashboard/auth/login';
+
+  /// ⚠️ `/api/auth` مش `/api/dashboard` — نفس الكلام لـ [logout].
+  static const String refreshToken = '/api/auth/refresh-token';
+  static const String logout = '/api/auth/logout';
+
+  /// `{ userId, userName, email, role, permissions[] }` — بيتنادى في الـ splash.
+  static const String myPermissions = '/api/dashboard/auth/me/permissions';
+
+  // ─── Dashboard · Home (الشاشة الرئيسية) ─────────────────────
+  static const String homeSummary = '/api/dashboard/home-summary';
+  static const String profitsLast6Months =
+      '/api/dashboard/charts/profits-last-6-months';
+  static const String topClientsThisMonth =
+      '/api/dashboard/clients/top-this-month';
+
+  /// Paginated: `pageIndex` و`pageSize` (أقصى قيمة 50).
+  static const String installmentsDueThisWeek =
+      '/api/dashboard/installments/due-this-week';
+
+  /// تقيل على السيرفر — بيتحمّل في شاشته بس. بيرجع 403 للمندوب.
+  static const String balanceCheck = '/api/dashboard/balance-check';
 
   // ─── Dashboard · Clients ────────────────────────────────────
   static const String clients = '/api/dashboard/clients';

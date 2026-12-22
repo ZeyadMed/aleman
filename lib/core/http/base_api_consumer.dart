@@ -5,9 +5,7 @@ class ApiConsumerImpl implements ApiConsumer {
   final int maxRetries;
   final Duration retryDelay;
 
-  // Token refresh lock mechanism
-  static Completer<bool>? _refreshCompleter;
-  static bool _isRefreshing = false;
+  // تجديد التوكن عند 401 في [AuthInterceptor]، مش هنا.
 
   ApiConsumerImpl({
     required this._dio,
@@ -21,9 +19,7 @@ class ApiConsumerImpl implements ApiConsumer {
 
   Future<Either<Failure, Map<String, dynamic>>> _handleApiRequest(
     Future<Response> Function() request,
-    Future<Either<Failure, Map<String, dynamic>>> Function() retryCall, {
-    bool skipAuthRefresh = false,
-  }) async {
+  ) async {
     try {
       final response = await request();
       if (response.data is Map<String, dynamic>) {
@@ -32,12 +28,6 @@ class ApiConsumerImpl implements ApiConsumer {
         return Right({"data": response.data});
       }
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401 && !skipAuthRefresh) {
-        final refreshed = await _refreshTokenWithLock();
-        if (refreshed) {
-          return retryCall();
-        }
-      }
       return Left(_handleDioError(e));
     } catch (e) {
       return Left(
@@ -48,116 +38,18 @@ class ApiConsumerImpl implements ApiConsumer {
 
   Future<Either<Failure, String>> _handleDownloadRequest(
     Future<Response> Function() request,
-    Future<Either<Failure, String>> Function() retryCall,
     String savePath,
   ) async {
     try {
       await request();
       return Right(savePath);
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        final refreshed = await _refreshTokenWithLock();
-        if (refreshed) {
-          return retryCall();
-        }
-      }
       return Left(_handleDioError(e));
     } catch (e) {
       return Left(
         UnknownFailure(message: 'An unexpected error occurred: ${e.toString()}'),
       );
     }
-  }
-
-  // ─────────────────────────────────────────────
-  // FIX 1: Lock mechanism صح — كان بيستخدم Future<bool>? بدون Completer
-  // دلوقتي بيستخدم Completer عشان كل الطلبات تستنى نفس الـ refresh
-  // ─────────────────────────────────────────────
-  Future<bool> _refreshTokenWithLock() async {
-    if (_isRefreshing) {
-      // استنى الـ refresh الجاري يخلص
-      return _refreshCompleter?.future ?? Future.value(false);
-    }
-
-    _isRefreshing = true;
-    _refreshCompleter = Completer<bool>();
-
-    try {
-      final result = await _refreshToken();
-      _refreshCompleter!.complete(result);
-      return result;
-    } catch (e) {
-      _refreshCompleter!.complete(false);
-      return false;
-    } finally {
-      _isRefreshing = false;
-      _refreshCompleter = null;
-    }
-  }
-
- 
-  Future<bool> _refreshToken() async {
-    final cachedToken = getIt<ITokenCache>().getAccessToken();
-    final refreshToken = cachedToken?.refreshToken;
-    final deviceId = await HiveServiceImpl.instance.getDeviceId();
-    final deviceInfo = HiveServiceImpl.instance.getDeviceInfo();
-
-    if (refreshToken == null) {
-      loggerWarn('No refresh token available');
-      _navigateToLogin();
-      return false;
-    }
-
-    try {
-      loggerInfo('Attempting to refresh token...');
-      _dio.options.headers.remove('Authorization');
-      
-      final response = await _dio.post(
-        Endpoints.refreshToken ,
-        data: {
-          "refreshToken": refreshToken,
-          "deviceInfo": deviceInfo,
-          "deviceId": deviceId,
-        },
-        options: Options(
-          headers: {
-            "deviceInfo": deviceInfo,
-            "deviceId": deviceId,
-            "X-DeviceId": deviceId,
-          },
-        ),
-      );
-
-      if (response.data is Map<String, dynamic>) {
-        final newToken = UserToken.fromJson(response.data);
-        await getIt<ITokenCache>().saveAccessToken(newToken);
-        updateHeader({"Authorization": "Bearer ${newToken.accessToken}"});
-        loggerInfo('Token refreshed successfully');
-        return true;
-      }
-
-      loggerWarn('Invalid response from refresh endpoint');
-      _navigateToLogin();
-      return false;
-    } catch (e) {
-      loggerError('Token refresh failed: $e');
-      _navigateToLogin();
-      return false;
-    }
-  }
-
-  void _navigateToLogin() {
-    getIt<ITokenCache>().clearAccessToken();
-    _dio.options.headers.remove('Authorization');
-
-    AppRouter.router.go(AppRouter.login);
-
-    final context = navigatorKey.currentContext ??
-        AppRouter.router.routerDelegate.navigatorKey.currentContext;
-    context?.showTopSnackBar(
-      message: 'انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى',
-      type: SnackBarType.error,
-    );
   }
 
   Failure _handleDioError(DioException error) {
@@ -196,6 +88,11 @@ class ApiConsumerImpl implements ApiConsumer {
   }
 
   Failure _handleBadResponse(DioException error) {
+    // 403 بيرجع من غير body، فلازم يتحدد قبل فحص الـ data.
+    if (error.response?.statusCode == 403) {
+      return ForbiddenFailure(message: 'ليس لديك صلاحية لهذا الإجراء');
+    }
+
     if (error.response?.data == null) {
       return ServerFailure(
         message: 'Received invalid status code: ${error.response?.statusCode}',
@@ -371,21 +268,14 @@ class ApiConsumerImpl implements ApiConsumer {
       () => _dio.get(
         url,
         queryParameters: queryParameters,
-        options: Options(headers: headers),
+        options: Options(
+          headers: headers,
+          extra: {AuthInterceptor.skipAuthRefreshKey: skipAuthRefresh},
+        ),
         cancelToken: cancelToken,
         data: data,
         onReceiveProgress: onReceiveProgress,
       ),
-      () => get(
-        url,
-        headers: headers,
-        queryParameters: queryParameters,
-        data: data,
-        cancelToken: cancelToken,
-        onReceiveProgress: onReceiveProgress,
-        skipAuthRefresh: skipAuthRefresh,
-      ),
-      skipAuthRefresh: skipAuthRefresh,
     );
   }
 
@@ -405,24 +295,15 @@ class ApiConsumerImpl implements ApiConsumer {
       () => _dio.post(
         url,
         queryParameters: queryParameters,
-        options: Options(headers: headers),
+        options: Options(
+          headers: headers,
+          extra: {AuthInterceptor.skipAuthRefreshKey: skipAuthRefresh},
+        ),
         data: formData ?? data,
         cancelToken: cancelToken,
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
       ),
-      () => post(
-        url,
-        data: data,
-        formData: formData,
-        queryParameters: queryParameters,
-        headers: headers,
-        cancelToken: cancelToken,
-        onSendProgress: onSendProgress,
-        onReceiveProgress: onReceiveProgress,
-        skipAuthRefresh: skipAuthRefresh,
-      ),
-      skipAuthRefresh: skipAuthRefresh,
     );
   }
 
@@ -442,15 +323,6 @@ class ApiConsumerImpl implements ApiConsumer {
         data: data,
         queryParameters: queryParameters,
         options: Options(headers: headers),
-        cancelToken: cancelToken,
-        onSendProgress: onSendProgress,
-        onReceiveProgress: onReceiveProgress,
-      ),
-      () => patch(
-        url,
-        data: data,
-        queryParameters: queryParameters,
-        headers: headers,
         cancelToken: cancelToken,
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
@@ -479,16 +351,6 @@ class ApiConsumerImpl implements ApiConsumer {
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
       ),
-      () => put(
-        url,
-        data: data,
-        formData: formData,
-        queryParameters: queryParameters,
-        headers: headers,
-        cancelToken: cancelToken,
-        onSendProgress: onSendProgress,
-        onReceiveProgress: onReceiveProgress,
-      ),
     );
   }
 
@@ -512,15 +374,6 @@ class ApiConsumerImpl implements ApiConsumer {
         cancelToken: cancelToken,
         onSendProgress: onSendProgress,
       ),
-      () => sendMultipart(
-        url,
-        method: method,
-        buildFormData: buildFormData,
-        queryParameters: queryParameters,
-        headers: headers,
-        cancelToken: cancelToken,
-        onSendProgress: onSendProgress,
-      ),
     );
   }
 
@@ -538,13 +391,6 @@ class ApiConsumerImpl implements ApiConsumer {
         data: data,
         queryParameters: queryParameters,
         options: Options(headers: headers),
-        cancelToken: cancelToken,
-      ),
-      () => delete(
-        url,
-        data: data,
-        queryParameters: queryParameters,
-        headers: headers,
         cancelToken: cancelToken,
       ),
     );
@@ -568,14 +414,6 @@ class ApiConsumerImpl implements ApiConsumer {
         options: options,
         cancelToken: cancelToken,
       ),
-      () => downloadFile(
-        url: url,
-        savePath: savePath,
-        onReceiveProgress: onReceiveProgress,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-      ),
       savePath,
     );
   }
@@ -592,12 +430,6 @@ class ApiConsumerImpl implements ApiConsumer {
         url,
         queryParameters: queryParameters,
         options: Options(headers: headers),
-        cancelToken: cancelToken,
-      ),
-      () => head(
-        url,
-        headers: headers,
-        queryParameters: queryParameters,
         cancelToken: cancelToken,
       ),
     );
@@ -617,15 +449,6 @@ class ApiConsumerImpl implements ApiConsumer {
       () => _dio.post(
         url,
         data: FormData.fromMap(formData),
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-        onSendProgress: onSendProgress,
-        onReceiveProgress: onReceiveProgress,
-      ),
-      () => uploadFile(
-        url,
-        formData: formData,
         queryParameters: queryParameters,
         options: options,
         cancelToken: cancelToken,
@@ -656,16 +479,6 @@ class ApiConsumerImpl implements ApiConsumer {
         cancelToken: cancelToken,
         onReceiveProgress: onReceiveProgress,
       ),
-      () => postFormData(
-        url,
-        data: data,
-        formData: formData,
-        queryParameters: queryParameters,
-        headers: headers,
-        cancelToken: cancelToken,
-        onSendProgress: onSendProgress,
-        onReceiveProgress: onReceiveProgress,
-      ),
     );
   }
 
@@ -685,8 +498,4 @@ class ApiConsumerImpl implements ApiConsumer {
     _dio.options.headers.addAll(headers);
   }
 
-  @override
-  Future<bool> refreshToken() async {
-    return await _refreshTokenWithLock();
-  }
 }

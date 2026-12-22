@@ -60,6 +60,18 @@ class PermissionsService {
 
   bool get isAdmin => _role == AppRoles.admin;
 
+  // ─── اختصارات الشاشة الرئيسية ─────────────────────────────
+
+  /// الشاشة الرئيسية كلها محتاجة `Dashboard.View`.
+  bool get canViewDashboard => has(AppPermissions.dashboardView);
+
+  /// فحص التوازن المالي: للأدمن بس، والسيرفر بيرجع 403 للمندوب.
+  bool get canViewBalanceCheck => canViewDashboard && !isRepresentative;
+
+  /// كروت "الأرباح الموزعة" و"ضريبة الربع": قيمتهم للمندوب دايماً 0،
+  /// فبتتخفي عنه.
+  bool get canViewCompanyFinancials => !isRepresentative;
+
   // ─── اختصارات موديول العملاء ──────────────────────────────
 
   /// يقدر يشوف ليستة العملاء وتفاصيلهم.

@@ -1,45 +1,53 @@
 import 'dart:async';
 
-import 'package:aleman/features/auth/presentation/screens/login/data/login_model_request.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:aleman/core/bloc/paginated_bloc/exports.dart';
-import 'package:aleman/core/enum/status.dart';
 
-import '../../data/login_data_source.dart';
+import '../../../../../../../core/bloc/paginated_bloc/exports.dart';
+import '../../../../../../../core/enum/status.dart';
+import '../../../../../../../core/session/session_manager.dart';
+import '../../../../../data/auth_data_source.dart';
+import '../../../../../models/auth_session.dart';
 import 'login_event.dart';
 
 export 'login_event.dart';
 
-class LoginBloc extends Bloc<LoginEvent, BaseState<RequestOtpResponse>> {
-  final LoginDataSource _loginDataSource;
+/// تسجيل الدخول بالإيميل وكلمة المرور.
+///
+/// لما ينجح بيبدأ الجلسة في [SessionManager] (التوكنات في الـ secure
+/// storage والصلاحيات في `PermissionsService`) قبل ما يعمل emit للنجاح،
+/// فالـ listener بيلاقي كل حاجة جاهزة لما يودّي للرئيسية.
+class LoginBloc extends Bloc<LoginEvent, BaseState<AuthSession>> {
+  final AuthDataSource _dataSource;
+  final SessionManager _sessions;
 
-  LoginBloc(this._loginDataSource) : super(const BaseState()) {
-    on<LoginEvent>(_onLogin);
+  LoginBloc(this._dataSource, this._sessions) : super(const BaseState()) {
+    on<LoginEvent>(_onLogin, transformer: droppable());
   }
 
   FutureOr<void> _onLogin(
     LoginEvent event,
-    Emitter<BaseState<RequestOtpResponse>> emit,
+    Emitter<BaseState<AuthSession>> emit,
   ) async {
     emit(state.copyWith(status: Status.loading));
 
-    final result = await _loginDataSource.login(phoneNumber: event.phoneNumber);
+    final result = await _dataSource.login(
+      email: event.email,
+      password: event.password,
+      rememberMe: event.rememberMe,
+    );
 
-    result.fold(
-      (failure) => emit(
+    await result.fold(
+      (failure) async => emit(
         state.copyWith(
           status: Status.failure,
           failure: failure,
           errorMessage: failure.message,
         ),
       ),
-      (data) => emit(
-        state.copyWith(
-          status: Status.success,
-          data: data,
-          metadata: {'phone': event.phoneNumber},
-        ),
-      ),
+      (session) async {
+        await _sessions.start(session, remember: event.rememberMe);
+        emit(BaseState(status: Status.success, data: session));
+      },
     );
   }
 }

@@ -8,9 +8,10 @@ import '../../../../../../../core/enum/status.dart';
 import '../../../../../../../core/theme/app_colors.dart';
 import '../../../../../../../core/theme/app_text_theme.dart';
 import '../../../../../../../core/widgets/common_widget/loading_button.dart';
-import '../../data/login_model_request.dart';
+import '../../../../../models/auth_session.dart';
 import '../logic/login_bloc.dart';
 
+/// زرار الدخول — بيتقفل وقت الإرسال عشان ميتبعتش مرتين.
 class LoginSubmitButton extends StatelessWidget {
   const LoginSubmitButton({super.key, required this.onPressed});
 
@@ -18,7 +19,7 @@ class LoginSubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<LoginBloc, BaseState<RequestOtpResponse>>(
+    return BlocBuilder<LoginBloc, BaseState<AuthSession>>(
       builder: (context, state) {
         final loading = state.status == Status.loading;
 
@@ -35,7 +36,7 @@ class LoginSubmitButton extends StatelessWidget {
           child: loading
               ? const LoadingButton(color: Colors.white)
               : Text(
-                  'auth.send_otp'.tr(),
+                  'auth.submit'.tr(),
                   style: AppTextTheme.button,
                 ),
         );

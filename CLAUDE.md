@@ -31,7 +31,12 @@
 3. لو مش موجودة وهتتكرر في أكتر من feature → حطها في `core/`.
 4. لو مخصوصة لـ feature واحدة بس → سيبها جوه الـ feature.
 
-**ممنوع تماماً**: إضافة package جديدة في `pubspec.yaml` من غير ما تسأل. المشروع فيه كل اللي محتاجه تقريباً.
+**الـ packages**: مسموح تضيف أي package محتاجها فعلاً (`flutter pub add <name>`) من غير ما تسأل — بس اتأكد الأول إن مفيش حاجة موجودة بتعمل نفس الشغل، واذكر اللي ضفته في ملخص الشغل.
+
+Packages مهمة متضافة:
+- **`fl_chart`** — المعيار لأي رسم بياني (`BarChart` / `LineChart`). **الاتجاه**: لفّ الرسم في `Directionality(ltr)` واعكس الليستة عشان **الشهر الحالي يبقى على الشمال** والأقدم على اليمين (زي [home_profits_chart.dart](lib/features/home/presentation/screens/home/presentation/widget/home_profits_chart.dart)). القيمة الكاملة في الـ tooltip بـ `AppFormat.money`.
+- **`device_info_plus`** — عن طريق `DeviceInfoHelper` في `core/helpers/` بس.
+- **`flutter_secure_storage`** — للتوكنات (عن طريق `SessionStorage` بس).
 
 ---
 
@@ -41,11 +46,11 @@
 
 | Barrel | الملفات اللي جواه |
 |---|---|
-| `core/http/http.dart` | `api_consumer.dart`, `base_api_consumer.dart`, `endpoints.dart` |
-| `core/helpers/helpers.dart` | `pagination_handler`, `logger`, `image_picker_helper`, `sync_manager`, `connectivity_service`, `generic_data_source`, `location_service_monitor`, `timer_helper`, `formatters`, `launcher_helper` |
+| `core/http/http.dart` | `api_consumer.dart`, `base_api_consumer.dart`, `endpoints.dart`, `auth_interceptor.dart` |
+| `core/helpers/helpers.dart` | `pagination_handler`, `logger`, `image_picker_helper`, `sync_manager`, `connectivity_service`, `generic_data_source`, `location_service_monitor`, `timer_helper`, `formatters`, `launcher_helper`, `device_info_helper` |
 | `core/widgets/widgets.dart` | `gaps`, `custom_shimmer_widget`, `label`, `divider_with_text`, `custom_text_form_field`, `permission_guard` |
 | `core/extensions/extensions.dart` | `context_extension`, `color_extension`, `string_extensions` |
-| `core/local_storage/local_storage.dart` | كل ملفات الكاش والـ Hive |
+| `core/local_storage/local_storage.dart` | كل ملفات الكاش والـ Hive + `session_storage` (secure storage للتوكنات) |
 | `core/params/params.dart` | `no_params`, `pagination_params` |
 | `core/bloc/paginated_bloc/exports.dart` | `base_state`, `paginated_bloc`, `enum_bloc`, `paginated_event` |
 
@@ -101,6 +106,8 @@ SizedBox(height: 20),
 ```
 
 **ملاحظة مهمة**: `textScaler: TextScaler.noScaling` متحطوط في `MaterialApp.builder`، يعني تكبير الخط من إعدادات الموبايل متقفل والـ `.sp` هو المتحكم الوحيد. متشيلهوش.
+
+**ملاحظة التابلت**: على التابلت `1.sp ≈ 1.w` (حوالي ×2) بينما `1.r` أصغر بكتير (حوالي ×1.2). يعني أي ارتفاع فيه نص **ممنوع** يتحسب بـ `.r` ثابت — احسبه من مقاس الخط (زي `HomeKpiCard.extent()`) أو سيبه يتحدد من المحتوى.
 
 ### 3.2 الـ Extensions الجاهزة في `context_extension.dart`
 
@@ -306,6 +313,32 @@ class XDataSourceImpl implements XDataSource {
 
 ---
 
+## 5.6 الـ Auth (auth الداشبورد — مش الموردين)
+
+```
+LoginBloc ──► AuthDataSource ──► POST /api/dashboard/auth/login
+    └──► SessionManager.start(session, remember)
+              └──► SessionStorage (flutter_secure_storage، مفتاح auth_session)
+```
+
+- **`SessionStorage`** (`core/local_storage/session_storage.dart`): الجلسة كاملة JSON في secure storage. `rememberMe = false` → الجلسة في الذاكرة بس ومش بتتكتب.
+- **`SessionManager`** (`core/session/session_manager.dart`): المصدر الوحيد للجلسة — `session` (ValueNotifier) و `current` و `isLoggedIn`. بيحدّث `PermissionsService` تلقائي. `clear()` بيمسح من غير تنقّل، و `expire()` بيمسح ويودّي على اللوجين برسالة "انتهت الجلسة".
+- **`AuthInterceptor`** (`core/http/auth_interceptor.dart`): `QueuedInterceptor` — بيحط الـ Bearer، ولو جه 401 بيعمل refresh **مرة واحدة** (الـ queue هي الـ lock، فطلبات كتير بـ 401 = refresh واحد) وبيعيد الطلب بـ Dio منفصل. الـ refresh اترفض → `expire()`. السيرفر مش بيرد (نت) → الخطأ بيعدّي والجلسة بتفضل.
+  - طلب مش عايزه يعمل refresh (login / logout) → `skipAuthRefresh: true`.
+  - **ممنوع** أي منطق توكن في `base_api_consumer.dart` أو الـ Blocs.
+- **الـ Splash**: بتنادي `GET /api/dashboard/auth/me/permissions` لو فيه جلسة، وبتحدّث الصلاحيات.
+- **الـ Impersonation**: مفيش refresh token → الـ session بتخلص عند `expiresAtUtc` (Timer في `SessionManager`)، والبانر `ImpersonationBanner` متركّب في `MaterialApp.builder`.
+- **الـ Logout**: `LogoutBloc` بيبعت `POST /api/auth/logout` بالـ refreshToken، وبيمسح محلي حتى لو الـ API فشل.
+- الـ `deviceId` بيتولّد مرة واحدة في Hive (`HiveServiceImpl.getDeviceId`) ومش بيتمسح مع الـ logout.
+
+## 8.1 الـ Drawer
+
+التنقّل بين الموديولات عن طريق `AppDrawerShell` في `features/home/presentation/shared/drawer/` (مش `Scaffold.drawer`): المحتوى بيصغر ويتزحلق بـ animation والقائمة وراه، والعناصر بتظهر staggered.
+- فتح/قفل: `AppDrawerShell.of(context).toggle()` أو سحب من الحافة.
+- عنصر جديد → ضيفه في `app_drawer_items.dart` بشرط الصلاحية (`visibleFor`) ومفتاح ترجمة `drawer.*`.
+
+---
+
 ## 6. الـ State Management (Bloc)
 
 ### 6.1 BaseState
@@ -354,7 +387,7 @@ class XServiceLocator {
 
 وبعدين سجّلها في `DI.execute()`.
 
-> ملاحظة: `AuthServiceLocator` و `HiveServiceLocator` حالياً **معمولهم comment** في `init.dart`. لو شغّلت feature محتاجاهم، فكّ الـ comment.
+> ترتيب التسجيل في `init.dart`: Shared → Auth → Theme → Clients → Contracts → Home. الـ `Shared` لازم الأول (فيه `SessionStorage` و `SessionManager` و `Dio`).
 
 ---
 
@@ -455,6 +488,6 @@ AppFormat.whatsappNumber('01012345678')  // 201012345678
 - ❌ state class مخصوص بدل `BaseState`
 - ❌ `Dio` أو `ApiConsumer` مباشرة في الـ Bloc
 - ❌ URL أو route أو لون أو نص عربي مكتوب inline
-- ❌ package جديدة من غير إذن
+- ❌ package بتكرر حاجة موجودة بالفعل
 - ❌ `BuildContext` جوه الـ Bloc
 - ❌ `commit` / `push` من غير طلب

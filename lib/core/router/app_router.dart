@@ -11,6 +11,9 @@ import 'package:aleman/features/contracts/presentation/screens/contract_collect/
 import 'package:aleman/features/contracts/presentation/screens/contract_details/presentation/screen/contract_details_screen.dart';
 import 'package:aleman/features/contracts/presentation/screens/contract_form/presentation/screen/contract_form_screen.dart';
 import 'package:aleman/features/contracts/presentation/screens/contracts_list/presentation/screen/contracts_list_screen.dart';
+import 'package:aleman/features/home/presentation/screens/balance_check/presentation/screen/balance_check_screen.dart';
+import 'package:aleman/features/home/presentation/screens/due_installments/presentation/screen/due_installments_screen.dart';
+import 'package:aleman/features/home/presentation/screens/home/presentation/screen/home_screen.dart';
 import 'package:aleman/features/splash/splash_screen.dart';
 import 'package:aleman/main.dart';
 import 'package:go_router/go_router.dart';
@@ -21,9 +24,14 @@ abstract class AppRouter {
   static const String splash = '/';
   static const String initialRoot = home;
   static const String login = '/login';
-  static const String otp = '/otp';
 
   static const String home = '/home';
+
+  /// كل الأقساط المستحقة هذا الأسبوع (من زرار "عرض الكل" في الرئيسية).
+  static const String dueInstallments = '/home/due-installments';
+
+  /// فحص التوازن المالي — للأدمن بس.
+  static const String balanceCheck = '/home/balance-check';
   static const String orders = '/orders';
   static const String orderDetail = '/orders/:id';
   static const String deliverySuccess = '/orders/delivery-success';
@@ -107,6 +115,20 @@ abstract class AppRouter {
       GoRoute(
         path: login,
         builder: (context, state) => const LoginScreen(),
+      ),
+
+      // ─── Home ──────────────────────────────────────────────
+      GoRoute(
+        path: home,
+        builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: dueInstallments,
+        builder: (context, state) => const DueInstallmentsScreen(),
+      ),
+      GoRoute(
+        path: balanceCheck,
+        builder: (context, state) => const BalanceCheckScreen(),
       ),
 
       // ─── Clients ───────────────────────────────────────────

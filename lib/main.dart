@@ -7,6 +7,7 @@ import 'package:aleman/core/local_storage/local_storage.dart';
 import 'package:aleman/core/router/app_router.dart';
 import 'package:aleman/core/service_locator/init/init.dart';
 import 'package:aleman/core/theme/app_theme.dart';
+import 'package:aleman/core/widgets/common_widget/impersonation_banner.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -85,7 +86,9 @@ class AlemanApp extends StatelessWidget {
                           textDirection: ui.TextDirection.rtl,
                           child: offline
                               ? const OfflineScreen()
-                              : (child ?? const SizedBox.shrink()),
+                              : ImpersonationBanner(
+                                  child: child ?? const SizedBox.shrink(),
+                                ),
                         ),
                       );
                     },

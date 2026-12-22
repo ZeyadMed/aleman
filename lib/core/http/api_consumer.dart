@@ -112,6 +112,4 @@ abstract class ApiConsumer {
     Future<Either<Failure, Map<String, dynamic>>> Function() apiCall, {
     int retryCount = 0,
   });
-
-  Future<bool> refreshToken();
 }

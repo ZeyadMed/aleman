@@ -31,6 +31,30 @@ abstract final class AppFormat {
     return '${_money.format(value)} ${'common.currency'.tr()}';
   }
 
+  static final NumberFormat _compact = NumberFormat('#,##0.#', 'en');
+
+  /// رقم مختصر للكروت الصغيرة: `850000` → `850 ألف`، `1200000` →
+  /// `1.2 مليون`، و`950` → `950`. بيحافظ على السالب.
+  ///
+  /// الرقم الكامل لازم يتعرض في مكان تاني (BottomSheet أو Tooltip).
+  static String compact(num? value) {
+    if (value == null) return '-';
+    final abs = value.abs();
+    if (abs >= 1000000) {
+      return '${_compact.format(value / 1000000)} ${'common.million'.tr()}';
+    }
+    if (abs >= 1000) {
+      return '${_compact.format(value / 1000)} ${'common.thousand'.tr()}';
+    }
+    return _money.format(value);
+  }
+
+  /// [compact] بالعملة: `850000` → `850 ألف ج.م`.
+  static String compactMoney(num? value) {
+    if (value == null) return '-';
+    return '${compact(value)} ${'common.currency'.tr()}';
+  }
+
   /// نسبة مئوية: `50` → `50%`، `12.5` → `12.5%`.
   static String percent(num? value) {
     if (value == null) return '-';

@@ -1,15 +1,21 @@
-
-import 'package:aleman/features/auth/presentation/screens/login/data/login_data_source.dart';
+import 'package:aleman/features/auth/data/auth_data_source.dart';
 import 'package:aleman/features/auth/presentation/screens/login/presentation/logic/login_bloc.dart';
+import 'package:aleman/features/auth/presentation/shared/logic/logout_bloc.dart';
+import 'package:aleman/features/splash/logic/splash_bloc.dart';
 import 'package:get_it/get_it.dart';
 
+/// موديول الـ auth بتاع الداشبورد: الدخول، والـ splash، والخروج.
+///
+/// `SessionStorage` و`SessionManager` و`AuthInterceptor` متسجّلين في
+/// `SharedServiceLocator` لأن الـ Dio محتاجهم.
 class AuthServiceLocator {
   static Future<void> execute({required GetIt getIt}) async {
-    // ─── Login (request-otp) ──────────────────────────────────
-    getIt.registerLazySingleton<LoginDataSource>(
-      () => LoginDataSourceImpl(getIt()),
+    getIt.registerLazySingleton<AuthDataSource>(
+      () => AuthDataSourceImpl(getIt()),
     );
-    getIt.registerFactory<LoginBloc>(() => LoginBloc(getIt()));
 
+    getIt.registerFactory<LoginBloc>(() => LoginBloc(getIt(), getIt()));
+    getIt.registerFactory<SplashBloc>(() => SplashBloc(getIt(), getIt()));
+    getIt.registerFactory<LogoutBloc>(() => LogoutBloc(getIt(), getIt()));
   }
 }

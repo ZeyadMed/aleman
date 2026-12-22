@@ -70,6 +70,14 @@ class SyncAppFailure extends Failure {
   SyncAppFailure({required String message}) : super(message);
 }
 
+/// 403: المستخدم معندوش صلاحية على الـ endpoint ده (الـ body بيرجع فاضي).
+///
+/// الشاشات بتستخدمه عشان تخفي القسم أو تعرض "ليس لديك صلاحية" بدل رسالة
+/// خطأ عامة.
+class ForbiddenFailure extends Failure {
+  ForbiddenFailure({required String message}) : super(message);
+}
+
 class NotFoundFailure extends Failure {
   NotFoundFailure({required String message}) : super(message);
 }
