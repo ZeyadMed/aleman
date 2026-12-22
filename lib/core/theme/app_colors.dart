@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // ─── Main Colors ─────────────────────────────────
-  static const Color mainAppColor = Color(0xff534AB7);   // تقسيط برو primary (Indigo/Purple)
+  static const Color mainAppColor = Color(0xff534AB7);   // primary (Indigo/Purple)
+  static const Color brandBlue = Color(0xff1B5FA8);      // أزرق لوجو الإيمان للتقسيط
   static const Color secondaryColor = Color(0xffF59F00); // Amber secondary
   static const Color accentGreen = Color(0xff3B6D11);
   static const Color accentTeal = Color(0xff0F6E56);

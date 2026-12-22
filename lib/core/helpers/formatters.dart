@@ -13,6 +13,9 @@ abstract final class AppFormat {
   static final NumberFormat _int = NumberFormat('#,##0', 'en');
   static final DateFormat _date = DateFormat('yyyy/MM/dd', 'en');
   static final DateFormat _dateTime = DateFormat('yyyy/MM/dd - hh:mm a', 'en');
+  static final DateFormat _apiDate = DateFormat('yyyy-MM-dd', 'en');
+  static final DateFormat _apiDateTime =
+      DateFormat("yyyy-MM-dd'T'HH:mm:ss", 'en');
 
   /// مبلغ من غير عملة: `21000` → `21,000`.
   static String number(num? value) {
@@ -28,12 +31,49 @@ abstract final class AppFormat {
     return '${_money.format(value)} ${'common.currency'.tr()}';
   }
 
+  /// نسبة مئوية: `50` → `50%`، `12.5` → `12.5%`.
+  static String percent(num? value) {
+    if (value == null) return '-';
+    return '${_money.format(value)}%';
+  }
+
   /// تاريخ قصير: `2026/10/15`.
   static String date(DateTime? value) =>
       value == null ? '-' : _date.format(value);
 
   static String dateTime(DateTime? value) =>
       value == null ? '-' : _dateTime.format(value);
+
+  // ─── صيغ الـ API (مش للعرض) ─────────────────────────────────
+
+  /// `DateOnly` في الـ API: `2026-12-22`.
+  static String apiDate(DateTime value) => _apiDate.format(value);
+
+  /// `DateTime` في الـ API من غير وقت ولا timezone: `2026-12-22T00:00:00`.
+  static String apiDateTime(DateTime value) =>
+      _apiDateTime.format(DateTime(value.year, value.month, value.day));
+
+  /// بيقرّب لرقمين عشريين (للمبالغ المحسوبة قبل إرسالها).
+  static double round2(num value) => (value * 100).roundToDouble() / 100;
+
+  /// رقم كقيمة أولية في حقل نص قابل للتعديل — من غير فواصل آلاف عشان
+  /// [parseNumber] يقراه تاني: `1500.0` → `1500`، `12.5` → `12.5`،
+  /// و`null` → فاضي.
+  static String editable(num? value) {
+    if (value == null) return '';
+    final rounded = round2(value);
+    return rounded == rounded.truncateToDouble()
+        ? '${rounded.toInt()}'
+        : '$rounded';
+  }
+
+  /// بيحوّل نص من حقل أرقام (ممكن يكون بأرقام عربية) لرقم، و`null` لو فاضي
+  /// أو مش رقم.
+  static num? parseNumber(String? text) {
+    final raw = text?.trim().toEnglishDigits.replaceAll('٫', '.') ?? '';
+    if (raw.isEmpty) return null;
+    return num.tryParse(raw);
+  }
 
   /// بتحوّل أي قيمة جاية من الـ API لـ [DateTime]، و`null` لو مش صالحة.
   static DateTime? parseDate(dynamic value) {
@@ -78,4 +118,60 @@ class EnglishDigitsInputFormatter extends TextInputFormatter {
     // التحويل حرف بحرف، فطول النص وموضع المؤشر مبيتغيروش.
     return newValue.copyWith(text: converted);
   }
+}
+
+/// بيقبل رقم عشري موجب بس: أرقام وعلامة عشرية واحدة، و[decimals] أرقام
+/// بعدها بالكتير. أي إدخال تاني بيترفض والنص بيفضل زي ما هو.
+///
+/// حطه **بعد** [EnglishDigitsInputFormatter] عشان الأرقام العربية تتحوّل الأول.
+class DecimalInputFormatter extends TextInputFormatter {
+  DecimalInputFormatter({this.decimals = 2})
+      : _pattern = RegExp('^\\d*\\.?\\d{0,$decimals}\$');
+
+  final int decimals;
+  final RegExp _pattern;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // الكيبورد العربي بيكتب "٫" كعلامة عشرية — نفس الطول، فالمؤشر مبيتأثرش.
+    final text = newValue.text.replaceAll('٫', '.');
+    if (!_pattern.hasMatch(text)) return oldValue;
+    return text == newValue.text ? newValue : newValue.copyWith(text: text);
+  }
+}
+
+/// فورماترات جاهزة لحقول الأرقام في كل الفورمز.
+abstract final class AppInputFormatters {
+  const AppInputFormatters._();
+
+  /// موبايل: أرقام إنجليزية بس، 11 رقم.
+  static List<TextInputFormatter> phone() => [
+        EnglishDigitsInputFormatter(),
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(11),
+      ];
+
+  /// الرقم القومي: أرقام إنجليزية بس، 14 رقم.
+  static List<TextInputFormatter> nationalId() => [
+        EnglishDigitsInputFormatter(),
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(14),
+      ];
+
+  /// عدد صحيح موجب (كمية، عدد أقساط...).
+  static List<TextInputFormatter> integer({int maxLength = 6}) => [
+        EnglishDigitsInputFormatter(),
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(maxLength),
+      ];
+
+  /// مبلغ أو نسبة برقمين عشريين بالكتير.
+  static List<TextInputFormatter> decimal({int decimals = 2}) => [
+        EnglishDigitsInputFormatter(),
+        DecimalInputFormatter(decimals: decimals),
+        LengthLimitingTextInputFormatter(12),
+      ];
 }

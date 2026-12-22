@@ -10,10 +10,10 @@ import '../../../../../../../core/permissions/permissions.dart';
 import '../../../../../../../core/router/app_router.dart';
 import '../../../../../../../core/service_locator/init/init.dart';
 import '../../../../../../../core/theme/app_colors.dart';
-import '../../../../shared/client_state_views.dart';
 import '../logic/client_contracts_bloc.dart';
 import 'client_contract_card.dart';
 import 'client_representative_filter.dart';
+import '../../../../../../../core/widgets/widgets.dart';
 
 /// تبويب "العقود" — بيرجع sliver لأنه جزء من `CustomScrollView` الشاشة.
 ///
@@ -61,12 +61,12 @@ class ClientContractsTab extends StatelessWidget {
                           ),
                         ),
                       ),
-                    Status.failure => ClientsErrorView(
+                    Status.failure => AppErrorView(
                         message: state.errorMessage ?? 'common.error'.tr(),
                         onRetry: () =>
                             bloc.add(LoadClientContractsEvent(clientId)),
                       ),
-                    _ => ClientsEmptyView(
+                    _ => AppEmptyView(
                         title: 'clients.no_contracts_title'.tr(),
                         subtitle: 'clients.no_contracts_sub'.tr(),
                         icon: Icons.description_outlined,

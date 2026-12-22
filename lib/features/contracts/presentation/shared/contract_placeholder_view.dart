@@ -5,14 +5,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_theme.dart';
 
-/// مكان مؤقت لشاشات العقود لحد ما Prompt 2 يتنفّذ.
+/// مكان مؤقت لشاشة التحصيل لحد ما Prompt 3 يتنفّذ.
 ///
-/// موجود عشان التنقّل من موديول العملاء يشتغل من دلوقتي. لما الشاشات
+/// موجود عشان زرار "تحصيل" في تفاصيل العقد يشتغل من دلوقتي. لما الشاشة
 /// الحقيقية تتعمل، امسح الملف ده.
 class ContractPlaceholderView extends StatelessWidget {
   const ContractPlaceholderView({super.key, required this.reference});
 
-  /// المرجع اللي اتفتحت بيه الشاشة (رقم العقد أو العميل) — للتأكد إن
+  /// المرجع اللي اتفتحت بيه الشاشة (رقم العقد والمبلغ) — للتأكد إن
   /// التنقّل بيبعت البيانات الصح.
   final String reference;
 

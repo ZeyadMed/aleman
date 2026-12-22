@@ -8,8 +8,6 @@ import '../../../../../../../core/theme/app_text_theme.dart';
 import '../../../../../../../core/widgets/widgets.dart';
 import '../../../../shared/client_form_validators.dart';
 import 'client_form_controllers.dart';
-import 'client_form_field.dart';
-import 'client_form_section.dart';
 
 /// أقسام الفورم الثلاثة: الأساسية، التواصل، والعنوان التفصيلي.
 class ClientFormFields extends StatelessWidget {
@@ -32,28 +30,28 @@ class ClientFormFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16.h,
       children: [
-        ClientFormSection(
+        AppFormSection(
           title: 'clients.section_basic'.tr(),
           icon: Icons.person_outline,
           children: [
-            ClientFormField(
+            AppFormField(
               label: 'clients.full_name',
               controller: c.fullName,
               required: true,
               validator: ClientFormValidators.required,
               prefixIcon: Icons.badge_outlined,
             ),
-            ClientFormField(
+            AppFormField(
               label: 'clients.phone',
               controller: c.phoneNumber,
               required: true,
               validator: ClientFormValidators.phone,
               keyboardType: TextInputType.phone,
-              inputFormatters: ClientFormField.phoneFormatters(),
+              inputFormatters: AppInputFormatters.phone(),
               prefixIcon: Icons.phone_outlined,
             ),
             if (!isEdit) _PasswordField(controller: c.password),
-            ClientFormField(
+            AppFormField(
               label: 'clients.address',
               controller: c.address,
               required: true,
@@ -64,50 +62,50 @@ class ClientFormFields extends StatelessWidget {
             ),
           ],
         ),
-        ClientFormSection(
+        AppFormSection(
           title: 'clients.section_contact'.tr(),
           icon: Icons.contact_phone_outlined,
           children: [
-            ClientFormField(
+            AppFormField(
               label: 'clients.whatsapp_number',
               controller: c.whatsappNumber,
               validator: ClientFormValidators.optionalPhone,
               keyboardType: TextInputType.phone,
-              inputFormatters: ClientFormField.phoneFormatters(),
+              inputFormatters: AppInputFormatters.phone(),
               prefixIcon: Icons.chat_outlined,
             ),
-            ClientFormField(
+            AppFormField(
               label: 'clients.email',
               controller: c.email,
               validator: ClientFormValidators.optionalEmail,
               keyboardType: TextInputType.emailAddress,
               prefixIcon: Icons.email_outlined,
             ),
-            ClientFormField(
+            AppFormField(
               label: 'clients.national_id',
               controller: c.nationalId,
               validator: ClientFormValidators.optionalNationalId,
               keyboardType: TextInputType.number,
-              inputFormatters: ClientFormField.nationalIdFormatters(),
+              inputFormatters: AppInputFormatters.nationalId(),
               prefixIcon: Icons.credit_card_outlined,
             ),
-            ClientFormField(
+            AppFormField(
               label: 'clients.client_code',
               controller: c.clientCode,
               prefixIcon: Icons.tag,
             ),
-            ClientFormField(
+            AppFormField(
               label: 'clients.occupation',
               controller: c.occupation,
               prefixIcon: Icons.work_outline,
             ),
           ],
         ),
-        ClientFormSection(
+        AppFormSection(
           title: 'clients.section_address'.tr(),
           icon: Icons.home_work_outlined,
           children: [
-            ClientFormField(
+            AppFormField(
               label: 'clients.region',
               controller: c.region,
               prefixIcon: Icons.map_outlined,
@@ -118,21 +116,21 @@ class ClientFormFields extends StatelessWidget {
               spacing: 8.w,
               children: [
                 Expanded(
-                  child: ClientFormField(
+                  child: AppFormField(
                     label: 'clients.building',
                     controller: c.building,
                     inputFormatters: [EnglishDigitsInputFormatter()],
                   ),
                 ),
                 Expanded(
-                  child: ClientFormField(
+                  child: AppFormField(
                     label: 'clients.floor',
                     controller: c.floor,
                     inputFormatters: [EnglishDigitsInputFormatter()],
                   ),
                 ),
                 Expanded(
-                  child: ClientFormField(
+                  child: AppFormField(
                     label: 'clients.department',
                     controller: c.department,
                     inputFormatters: [EnglishDigitsInputFormatter()],

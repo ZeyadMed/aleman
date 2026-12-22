@@ -79,4 +79,25 @@ class PermissionsService {
 
   /// فلاتر المندوب في شاشة عقود العميل بتتعرض للأدمن بس.
   bool get canFilterByRepresentative => !isRepresentative;
+
+  // ─── اختصارات موديول العقود (المبيعات) ────────────────────
+  // العقود بتستخدم صلاحيات العملاء نفسها: العرض `Clients.View`، والإنشاء
+  // والتعديل والإلغاء والحذف والـ lookups `Clients.FullAccess`.
+
+  /// يقدر يشوف ليستة المبيعات وتفاصيل العقد.
+  bool get canViewContracts => canViewClients;
+
+  /// يقدر ينشئ ويعدّل ويلغي ويحذف عقد، ويحمّل الـ lookups.
+  bool get canManageContracts => canManageClients;
+
+  /// يختار المندوب ونسبة عمولته في فورم العقد. للمندوب السيرفر بيحطه
+  /// هو تلقائياً، فالحقول دي مش بتظهر له خالص.
+  bool get canAssignRepresentative => !isRepresentative;
+
+  /// عمولة المندوب ونسبتها بتتعرض للأدمن بس.
+  bool get canViewCommission => !isRepresentative;
+
+  /// طلبات العملاء: الـ endpoint مش بيتفلتر للمندوب (بيرجع كل الطلبات)،
+  /// فبتتعرض للأدمن بس.
+  bool get canViewClientOrders => canViewContracts && !isRepresentative;
 }

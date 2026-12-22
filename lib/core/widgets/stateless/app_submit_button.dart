@@ -1,24 +1,21 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_theme.dart';
-import '../../../../core/widgets/common_widget/loading_button.dart';
+part of '../widgets.dart';
 
 /// زرار الحفظ/التأكيد بنفس شكل `LoginSubmitButton`، مع حالة تحميل.
-class ClientSubmitButton extends StatelessWidget {
-  const ClientSubmitButton({
+class AppSubmitButton extends StatelessWidget {
+  const AppSubmitButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.loading = false,
     this.color = AppColors.mainAppColor,
+    this.icon,
   });
 
   final String label;
   final VoidCallback onPressed;
   final bool loading;
   final Color color;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +31,23 @@ class ClientSubmitButton extends StatelessWidget {
       ),
       child: loading
           ? LoadingButton(color: Colors.white, size: 32.sp)
-          : Text(label, style: AppTextTheme.button),
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 20.sp, color: Colors.white),
+                  SizedBox(width: 8.w),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextTheme.button,
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

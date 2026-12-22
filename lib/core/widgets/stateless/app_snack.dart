@@ -1,14 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+part of '../widgets.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_theme.dart';
-
-/// رسايل الـ SnackBar المستخدمة في موديول العملاء.
+/// رسايل الـ SnackBar الموحّدة في التطبيق.
 ///
 /// الـ listeners بتنادي الدوال دي بدل ما كل واحدة تبني SnackBar بنفسها.
-abstract final class ClientSnack {
-  const ClientSnack._();
+abstract final class AppSnack {
+  const AppSnack._();
 
   static void success(BuildContext context, String message) =>
       _show(context, message, AppColors.success);

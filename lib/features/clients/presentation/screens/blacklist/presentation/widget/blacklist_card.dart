@@ -8,10 +8,10 @@ import '../../../../../../../core/helpers/helpers.dart';
 import '../../../../../../../core/theme/app_colors.dart';
 import '../../../../../../../core/theme/app_text_theme.dart';
 import '../../../../shared/client_avatar.dart';
-import '../../../../shared/client_badges.dart';
 import '../../../../shared/client_contact_actions.dart';
 import '../../data/blacklist_model_request.dart';
 import 'blacklist_contract_tile.dart';
+import '../../../../../../../core/widgets/widgets.dart';
 
 /// كارت عميل متعثر — بيفتح على عقوده المتأخرة.
 class BlacklistCard extends StatelessWidget {
@@ -96,7 +96,7 @@ class _Summary extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (client.clientCode != null)
-                    ClientChip(
+                    AppChip(
                       label: client.clientCode!,
                       color: AppColors.mainAppColor,
                       background: AppColors.mainLight,

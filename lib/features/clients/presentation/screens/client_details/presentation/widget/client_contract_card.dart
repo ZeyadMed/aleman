@@ -6,8 +6,8 @@ import '../../../../../../../core/enum/app_enums.dart';
 import '../../../../../../../core/helpers/helpers.dart';
 import '../../../../../../../core/theme/app_colors.dart';
 import '../../../../../../../core/theme/app_text_theme.dart';
-import '../../../../shared/client_badges.dart';
 import '../../data/client_details_model_request.dart';
+import '../../../../../../../core/widgets/widgets.dart';
 
 /// كارت عقد في تبويب "العقود".
 class ClientContractCard extends StatelessWidget {
@@ -66,22 +66,8 @@ class ClientContractCard extends StatelessWidget {
                 spacing: 6.w,
                 runSpacing: 4.h,
                 children: [
-                  if (contract.paymentType != PaymentType.unknown)
-                    ClientChip(
-                      label: contract.paymentType.label,
-                      color: contract.paymentType.isCash
-                          ? AppColors.accentTeal
-                          : AppColors.mainAppColor,
-                      background: contract.paymentType.isCash
-                          ? AppColors.tealLight
-                          : AppColors.mainLight,
-                    ),
-                  if (contract.isDirectContract)
-                    ClientChip(
-                      label: 'clients.direct_contract'.tr(),
-                      color: AppColors.warning,
-                      background: AppColors.warningLight,
-                    ),
+                  PaymentTypeChip(type: contract.paymentType),
+                  if (contract.isDirectContract) const DirectContractChip(),
                 ],
               ),
               SizedBox(height: 10.h),

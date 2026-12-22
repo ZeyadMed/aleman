@@ -7,7 +7,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aleman/core/local_storage/local_storage.dart';
 import 'package:aleman/core/router/app_router.dart';
-import '../../../../core/theme/app_text_theme.dart';
+import 'package:aleman/core/extensions/extensions.dart';
+import 'package:aleman/core/theme/app_colors.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -18,73 +19,44 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
-  // Animation Controllers
   late final AnimationController _entryCtrl;
   late final AnimationController _loopCtrl;
 
-  // Logo Animations
   late final Animation<double> _logoScale;
-  late final Animation<double> _logoRotate;
   late final Animation<double> _logoFade;
-
-  // Text Animations
-  late final Animation<double> _subtitleFade;
-  late final Animation<Offset> _subtitleSlide;
-
   late final Animation<double> _loaderFade;
 
   @override
   void initState() {
     super.initState();
 
-    /// Entrance Animation
     _entryCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      duration: const Duration(milliseconds: 1200),
     );
 
-    /// Background Loop Animation
+    /// نبض نقط التحميل.
     _loopCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2600),
-    )..repeat(reverse: true);
+      duration: const Duration(milliseconds: 1400),
+    )..repeat();
 
-    // Logo Animations
-    _logoScale = CurvedAnimation(
-      parent: _entryCtrl,
-      curve: const Interval(0.0, 0.55, curve: Curves.elasticOut),
-    );
-
-    _logoRotate = Tween<double>(begin: -0.35, end: 0).animate(
+    // اللوجو بيبدأ بنفس حجم الـ splash الأصلية تقريباً وبيكبر شوية.
+    _logoScale = Tween<double>(begin: 0.85, end: 1).animate(
       CurvedAnimation(
         parent: _entryCtrl,
-        curve: const Interval(0.0, 0.55, curve: Curves.easeOutBack),
+        curve: const Interval(0.0, 0.6, curve: Curves.easeOutBack),
       ),
     );
 
     _logoFade = CurvedAnimation(
       parent: _entryCtrl,
-      curve: const Interval(0.0, 0.3, curve: Curves.easeIn),
+      curve: const Interval(0.0, 0.35, curve: Curves.easeIn),
     );
 
-    // Subtitle
-    _subtitleFade = CurvedAnimation(
-      parent: _entryCtrl,
-      curve: const Interval(0.6, 0.85, curve: Curves.easeIn),
-    );
-
-    _subtitleSlide =
-        Tween<Offset>(begin: const Offset(0, 0.8), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _entryCtrl,
-            curve: const Interval(0.6, 0.9, curve: Curves.easeOutCubic),
-          ),
-        );
-
-    // Loader
     _loaderFade = CurvedAnimation(
       parent: _entryCtrl,
-      curve: const Interval(0.8, 1.0, curve: Curves.easeIn),
+      curve: const Interval(0.6, 1.0, curve: Curves.easeIn),
     );
 
     _entryCtrl.forward();
@@ -144,156 +116,34 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    // أبيض زي الـ splash الأصلية (flutter_native_splash في pubspec)، عشان
+    // الانتقال منها يبقى من غير وميض.
     return Scaffold(
-      body: AnimatedBuilder(
-        animation: _loopCtrl,
-        builder: (context, child) {
-          final t = _loopCtrl.value;
-
-          return Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                colors: [
-                  Color.lerp(
-                    const Color(0xff1B5FA8),
-                    const Color(0xff2470C4),
-                    t,
-                  )!,
-                  Color.lerp(
-                    const Color(0xff0C447C),
-                    const Color(0xff093A6B),
-                    t,
-                  )!,
-                ],
-              ),
-            ),
-            child: child,
-          );
-        },
-        child: Stack(
+      backgroundColor: AppColors.whiteColor,
+      body: SafeArea(
+        child: Column(
           children: [
-            /// Floating Circles
-            AnimatedBuilder(
-              animation: _loopCtrl,
-              builder: (context, _) {
-                final t = _loopCtrl.value;
-
-                return Stack(
-                  children: [
-                    Positioned(
-                      top: -80.h + (10.h * t),
-                      right: -80.w - (12.w * t),
-                      child: Transform.rotate(
-                        angle: t * math.pi,
-                        child: _circle(240.w, 0.07),
-                      ),
-                    ),
-
-                    Positioned(
-                      bottom: -50.h - (14.h * t),
-                      left: -50.w + (10.w * t),
-                      child: Transform.rotate(
-                        angle: -t * math.pi,
-                        child: _circle(180.w, 0.05),
-                      ),
-                    ),
-
-                    Positioned(
-                      top: 120.h + (18.h * (1 - t)),
-                      left: 30.w,
-                      child: _circle(70.w, 0.06),
-                    ),
-                  ],
-                );
-              },
-            ),
-
-            /// Main Content
-            Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  /// Logo
-                  FadeTransition(
-                    opacity: _logoFade,
-                    child: ScaleTransition(
-                      scale: _logoScale,
-                      child: AnimatedBuilder(
-                        animation: _logoRotate,
-                        builder: (context, child) {
-                          return Transform.rotate(
-                            angle: _logoRotate.value,
-                            child: child,
-                          );
-                        },
-                        child: Container(
-                          padding: EdgeInsets.all(18.w),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.15),
-                                blurRadius: 25,
-                                offset: const Offset(0, 10),
-                              ),
-                            ],
-                          ),
-                          child: Image.asset(
-                            'assets/svg/logo_app.png',
-                            width: 160.w,
-                            height: 160.w,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ),
+            Expanded(
+              child: Center(
+                child: FadeTransition(
+                  opacity: _logoFade,
+                  child: ScaleTransition(
+                    scale: _logoScale,
+                    child: Image.asset(
+                      'assets/svg/logo_app.png',
+                      width: context.isTablet ? 420.w : 300.w,
+                      fit: BoxFit.contain,
                     ),
                   ),
-                  SizedBox(height: 30.h),
-                  FadeTransition(
-                    opacity: _subtitleFade,
-                    child: SlideTransition(
-                      position: _subtitleSlide,
-                      child: Text(
-                        'الإيمان بوابه الموردين',
-                        style: AppTextTheme.bodyMedium.copyWith(
-                          color: Colors.white.withValues(alpha: 0.8),
-                          fontSize: 15.sp,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-
-            /// Bottom Loader
-            Positioned(
-              bottom: 150.h,
-              left: 0,
-              right: 0,
-              child: FadeTransition(
-                opacity: _loaderFade,
-                child: Center(child: _LoadingDots(controller: _loopCtrl)),
-              ),
+            FadeTransition(
+              opacity: _loaderFade,
+              child: _LoadingDots(controller: _loopCtrl),
             ),
+            SizedBox(height: 60.h),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _circle(double size, double opacity) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: Colors.white.withValues(alpha: opacity),
-          width: size * 0.18,
         ),
       ),
     );
@@ -326,8 +176,8 @@ class _LoadingDots extends StatelessWidget {
                   height: 9.w,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withValues(
-                      alpha: 0.4 + (scale - 0.6) * 0.6,
+                    color: AppColors.brandBlue.withValues(
+                      alpha: 0.4 + (scale - 0.6) * 0.5,
                     ),
                   ),
                 ),

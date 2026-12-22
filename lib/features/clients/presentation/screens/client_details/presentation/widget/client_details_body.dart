@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../../core/enum/status.dart';
-import '../../../../shared/client_state_views.dart';
 import '../logic/client_contracts_bloc.dart';
 import '../logic/client_details_bloc.dart';
 import '../logic/client_statement_bloc.dart';
@@ -14,6 +13,7 @@ import 'client_details_header.dart';
 import 'client_details_stats.dart';
 import 'client_details_tab_bar.dart';
 import 'client_info_tab.dart';
+import '../../../../../../../core/widgets/widgets.dart';
 
 /// رقم كل تبويب.
 abstract final class ClientDetailsTabs {
@@ -81,7 +81,7 @@ class ClientDetailsBody extends StatelessWidget {
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: state.status == Status.failure
-                    ? ClientsErrorView(
+                    ? AppErrorView(
                         message: state.errorMessage ?? 'common.error'.tr(),
                         onRetry: () => context
                             .read<ClientDetailsBloc>()

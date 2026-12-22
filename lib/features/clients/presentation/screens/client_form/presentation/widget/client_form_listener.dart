@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../../../core/enum/status.dart';
 import '../../../../../../../core/router/app_router.dart';
-import '../../../../shared/client_snack.dart';
 import '../logic/client_form_bloc.dart';
+import '../../../../../../../core/widgets/widgets.dart';
 
 /// نتيجة الحفظ: رسالة نجاح والرجوع، أو رسالة الخطأ من السيرفر
 /// (زي "رقم الهاتف مستخدم بالفعل.").
@@ -25,7 +25,7 @@ class ClientFormListener extends StatelessWidget {
         switch (state.status) {
           case Status.success:
             final isEdit = state.metadata['isEdit'] == true;
-            ClientSnack.success(
+            AppSnack.success(
               context,
               (isEdit ? 'clients.updated_success' : 'clients.created_success')
                   .tr(),
@@ -37,7 +37,7 @@ class ClientFormListener extends StatelessWidget {
             }
 
           case Status.failure:
-            ClientSnack.error(context, state.errorMessage ?? 'common.error'.tr());
+            AppSnack.error(context, state.errorMessage ?? 'common.error'.tr());
 
           default:
             break;

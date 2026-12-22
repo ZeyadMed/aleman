@@ -29,4 +29,39 @@ abstract interface class Endpoints {
   static String clientPassword(int id) => '/api/dashboard/clients/$id/password';
   static String clientToggleActive(int id) =>
       '/api/dashboard/clients/$id/toggle-active';
+
+  // ─── Dashboard · Contracts (المبيعات) ───────────────────────
+  /// `GET` الليستة، و`POST` إنشاء عقد من المخزن.
+  static const String contracts = '/api/dashboard/contracts';
+
+  /// `POST` إنشاء عقد مباشر (من غير مخزن).
+  static const String directContracts = '/api/dashboard/contracts/direct';
+
+  /// `PUT` تعديل عقد من المخزن، و`DELETE` حذف عقد ملغي.
+  static String contract(int id) => '/api/dashboard/contracts/$id';
+
+  /// `PUT` تعديل عقد مباشر.
+  static String directContract(int id) =>
+      '/api/dashboard/contracts/direct/$id';
+  static String contractDetails(int id) =>
+      '/api/dashboard/contracts/$id/details';
+
+  /// `POST` إلغاء العقد (نفس `/return`).
+  static String contractCancel(int id) =>
+      '/api/dashboard/contracts/$id/cancel';
+
+  // ─── Dashboard · Lookups ────────────────────────────────────
+  static const String productsLookup = '/api/dashboard/products/lookup';
+  static const String warehousesLookup = '/api/dashboard/warehouses/lookup';
+  static const String treasuriesLookup = '/api/dashboard/treasuries/lookup';
+  static const String representativesLookup =
+      '/api/dashboard/representatives/lookup';
+  static const String suppliersLookup = '/api/dashboard/suppliers/lookup';
+
+  // ─── Dashboard · Client orders (طلبات تطبيق العملاء) ─────────
+  static const String clientOrders = '/api/dashboard/client-orders';
+  static String clientOrderReject(int id) =>
+      '/api/dashboard/client-orders/$id/reject';
+  static String clientOrderConvert(int id) =>
+      '/api/dashboard/client-orders/$id/convert-to-contract';
 }

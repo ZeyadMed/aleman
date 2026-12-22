@@ -66,10 +66,14 @@ class _ClientDetailsViewState extends State<_ClientDetailsView> {
   @override
   Widget build(BuildContext context) {
     return ClientDetailsListener(
+      clientId: widget.clientId,
       child: DefaultTabController(
         length: 2,
         child: Scaffold(
-          floatingActionButton: NewContractFab(clientId: widget.clientId),
+          floatingActionButton: PermissionGuard(
+            allowed: getIt<PermissionsService>().canManageContracts,
+            child: NewContractFab(clientId: widget.clientId),
+          ),
           body: ClientDetailsBody(
             clientId: widget.clientId,
             tab: _tab,

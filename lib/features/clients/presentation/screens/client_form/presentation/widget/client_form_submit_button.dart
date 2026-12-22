@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../../../core/enum/status.dart';
-import '../../../../shared/client_submit_button.dart';
 import '../logic/client_form_bloc.dart';
+import '../../../../../../../core/widgets/widgets.dart';
 
 /// زرار الحفظ — بيتقفل ويعرض تحميل أثناء الرفع.
 class ClientFormSubmitButton extends StatelessWidget {
@@ -16,7 +16,7 @@ class ClientFormSubmitButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ClientFormBloc, ClientFormState>(
       buildWhen: (previous, current) => previous.status != current.status,
-      builder: (context, state) => ClientSubmitButton(
+      builder: (context, state) => AppSubmitButton(
         label: 'clients.save'.tr(),
         // بيفضل مقفول بعد النجاح لحد ما الشاشة تتقفل.
         loading:

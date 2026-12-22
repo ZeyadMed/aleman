@@ -4,8 +4,13 @@ import 'package:aleman/features/clients/presentation/screens/blacklist/presentat
 import 'package:aleman/features/clients/presentation/screens/client_details/presentation/screen/client_details_screen.dart';
 import 'package:aleman/features/clients/presentation/screens/client_form/presentation/screen/client_form_screen.dart';
 import 'package:aleman/features/clients/presentation/screens/clients_list/presentation/screen/clients_list_screen.dart';
+import 'package:aleman/features/contracts/models/contract_client_ref.dart';
+import 'package:aleman/features/contracts/models/contract_details_model.dart';
+import 'package:aleman/features/contracts/presentation/screens/client_orders/presentation/screen/client_orders_screen.dart';
+import 'package:aleman/features/contracts/presentation/screens/contract_collect/presentation/screen/contract_collect_screen.dart';
 import 'package:aleman/features/contracts/presentation/screens/contract_details/presentation/screen/contract_details_screen.dart';
 import 'package:aleman/features/contracts/presentation/screens/contract_form/presentation/screen/contract_form_screen.dart';
+import 'package:aleman/features/contracts/presentation/screens/contracts_list/presentation/screen/contracts_list_screen.dart';
 import 'package:aleman/features/splash/splash_screen.dart';
 import 'package:aleman/main.dart';
 import 'package:go_router/go_router.dart';
@@ -46,16 +51,38 @@ abstract class AppRouter {
   /// ابعت `ClientDetails` في `extra` — الفورم محتاج كل القيم الحالية.
   static String clientEditPath(int id) => '/clients/$id/edit';
 
-  // ─── Contracts (الشاشات الحقيقية في Prompt 2) ─────────────────
+  // ─── Contracts (المبيعات) ─────────────────────────────────────
+  static const String contracts = '/contracts';
   static const String contractCreate = '/contracts/new';
   static const String contractDetails = '/contracts/:id';
+  static const String contractEdit = '/contracts/:id/edit';
+  static const String contractCollect = '/contracts/:id/collect';
+  static const String clientOrders = '/client-orders';
 
   static String contractDetailsPath(int id) => '/contracts/$id';
 
-  /// [clientId] بيتحدد مسبقاً في فورم العقد.
-  static String contractCreatePath({int? clientId}) => Uri(
-        path: contractCreate,
-        queryParameters: {if (clientId != null) 'clientId': '$clientId'},
+  /// [clientId] بيتحدد مسبقاً في الفورم (ابعت `ContractClientRef` في
+  /// `extra` عشان الاسم يظهر على طول)، و[direct] = عقد مباشر.
+  static String contractCreatePath({int? clientId, bool direct = false}) =>
+      _withQuery(contractCreate, {
+        if (clientId != null) 'clientId': '$clientId',
+        if (direct) 'direct': '1',
+      });
+
+  /// ابعت `ContractDetails` في `extra` — الفورم بيتملي منها، ومن غيرها
+  /// بيحمّلها الأول.
+  static String contractEditPath(int id) => '/contracts/$id/edit';
+
+  /// شاشة التحصيل، و[amount] بيتعبّى مسبقاً (قيمة القسط القادم).
+  static String contractCollectPath(int id, {num? amount}) => _withQuery(
+        '/contracts/$id/collect',
+        {if (amount != null) 'amount': '$amount'},
+      );
+
+  /// `Uri` بيحط `?` في الآخر لو الـ query map فاضية، فبنبعت `null` بدلها.
+  static String _withQuery(String path, Map<String, String> query) => Uri(
+        path: path,
+        queryParameters: query.isEmpty ? null : query,
       ).toString();
 
   /// بيقرا `:id` كرقم، و`null` لو مش رقم صحيح.
@@ -107,18 +134,56 @@ abstract class AppRouter {
         ),
       ),
 
-      // ─── Contracts (مؤقت) ──────────────────────────────────
+      // ─── Contracts ─────────────────────────────────────────
+      // المسارات الثابتة قبل `:id`.
+      GoRoute(
+        path: contracts,
+        builder: (context, state) => const ContractsListScreen(),
+      ),
       GoRoute(
         path: contractCreate,
-        builder: (context, state) => ContractFormScreen(
-          clientId: int.tryParse(state.uri.queryParameters['clientId'] ?? ''),
-        ),
+        builder: (context, state) {
+          final extra = state.extra;
+          final query = state.uri.queryParameters;
+          final clientId = int.tryParse(query['clientId'] ?? '');
+          return ContractFormScreen(
+            isDirect: query['direct'] == '1',
+            client: extra is ContractClientRef
+                ? extra
+                : (clientId == null ? null : ContractClientRef(id: clientId)),
+          );
+        },
       ),
       GoRoute(
         path: contractDetails,
-        redirect: (context, state) => _idParam(state) == null ? clients : null,
+        redirect: (context, state) =>
+            _idParam(state) == null ? contracts : null,
         builder: (context, state) =>
             ContractDetailsScreen(contractId: _idParam(state)!),
+      ),
+      GoRoute(
+        path: contractEdit,
+        redirect: (context, state) =>
+            _idParam(state) == null ? contracts : null,
+        builder: (context, state) => ContractFormScreen(
+          contractId: _idParam(state)!,
+          initial: state.extra is ContractDetails
+              ? state.extra as ContractDetails
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: contractCollect,
+        redirect: (context, state) =>
+            _idParam(state) == null ? contracts : null,
+        builder: (context, state) => ContractCollectScreen(
+          contractId: _idParam(state)!,
+          amount: num.tryParse(state.uri.queryParameters['amount'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: clientOrders,
+        builder: (context, state) => const ClientOrdersScreen(),
       ),
     ],
   );

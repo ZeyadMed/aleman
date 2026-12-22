@@ -27,6 +27,12 @@ abstract final class AppLauncher {
     return _launch(uri);
   }
 
+  /// بيفتح واتساب برسالة جاهزة والمستخدم بيختار جهة الاتصال بنفسه.
+  static Future<bool> whatsappShare(String message) async {
+    if (message.trim().isEmpty) return false;
+    return _launch(Uri.https('wa.me', '/', {'text': message}));
+  }
+
   /// بيفتح الخرايط على العنوان النصي.
   static Future<bool> maps(String? address) async {
     final query = address?.trim() ?? '';

@@ -4,9 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../../../core/bloc/paginated_bloc/exports.dart';
 import '../../../../../../../core/enum/status.dart';
-import '../../../../shared/client_snack.dart';
 import '../../data/clients_list_model_request.dart';
 import '../logic/clients_list_bloc.dart';
+import '../../../../../../../core/widgets/widgets.dart';
 
 /// بيعرض رسالة لو التحديث فشل والليستة القديمة لسه ظاهرة.
 ///
@@ -25,7 +25,7 @@ class ClientsListListener extends StatelessWidget {
           previous.status != current.status &&
           current.status == Status.failure &&
           (current.data?.clients.data.isNotEmpty ?? false),
-      listener: (context, state) => ClientSnack.error(
+      listener: (context, state) => AppSnack.error(
         context,
         state.errorMessage ?? 'common.error'.tr(),
       ),

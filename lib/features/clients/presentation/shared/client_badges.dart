@@ -5,54 +5,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/enum/app_enums.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_theme.dart';
-
-/// Chip صغيرة بلون خلفية فاتح ونص بلون أغمق — الأساس لكل الـ badges.
-class ClientChip extends StatelessWidget {
-  const ClientChip({
-    super.key,
-    required this.label,
-    required this.color,
-    required this.background,
-    this.icon,
-  });
-
-  final String label;
-  final Color color;
-  final Color background;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(6.r),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 12.sp, color: color),
-            SizedBox(width: 4.w),
-          ],
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextTheme.caption.copyWith(
-              color: color,
-              fontSize: 11.sp,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+import '../../../../core/widgets/widgets.dart';
 
 /// Badge تقييم العميل (A / B / C / D)، و"جديد" للعميل اللي ملهوش عقود.
+///
+/// الـ Chip الأساسية (`AppChip`) و`ContractStatusChip` في core/widgets.
 class ClientRatingBadge extends StatelessWidget {
   const ClientRatingBadge({super.key, required this.rating});
 
@@ -73,7 +30,7 @@ class ClientRatingBadge extends StatelessWidget {
 
     // العميل اللي ملهوش عقود بياخد كلمة "جديد" بدل حرف.
     if (rating == ClientRating.none) {
-      return ClientChip(
+      return AppChip(
         label: rating.badgeText,
         color: color,
         background: background,
@@ -116,7 +73,7 @@ class ClientStatusChip extends StatelessWidget {
     if (status == ClientStatus.unknown) return const SizedBox.shrink();
 
     final (color, background) = _colors;
-    return ClientChip(
+    return AppChip(
       label: status.label,
       color: color,
       background: background,
@@ -130,45 +87,11 @@ class ClientInactiveBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClientChip(
+    return AppChip(
       label: 'clients.inactive'.tr(),
       color: AppColors.textSecondary,
       background: AppColors.bgTertiary,
       icon: Icons.block,
-    );
-  }
-}
-
-/// Chip حالة العقد.
-class ContractStatusChip extends StatelessWidget {
-  const ContractStatusChip({super.key, required this.status});
-
-  final ContractStatus status;
-
-  (Color, Color) get _colors => switch (status) {
-        ContractStatus.active => (AppColors.success, AppColors.successLight),
-        ContractStatus.completed => (AppColors.info, AppColors.infoLight),
-        ContractStatus.pending => (AppColors.warning, AppColors.warningLight),
-        ContractStatus.cancelled => (
-            AppColors.textSecondary,
-            AppColors.bgTertiary
-          ),
-        ContractStatus.defaulted => (AppColors.error, AppColors.errorLight),
-        ContractStatus.unknown => (
-            AppColors.textSecondary,
-            AppColors.bgTertiary
-          ),
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    if (status == ContractStatus.unknown) return const SizedBox.shrink();
-
-    final (color, background) = _colors;
-    return ClientChip(
-      label: status.label,
-      color: color,
-      background: background,
     );
   }
 }

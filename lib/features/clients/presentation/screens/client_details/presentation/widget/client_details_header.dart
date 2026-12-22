@@ -9,7 +9,7 @@ import '../../../../../models/client_details_model.dart';
 import '../../../../shared/client_avatar.dart';
 import '../../../../shared/client_badges.dart';
 import '../../../../shared/client_contact_actions.dart';
-import '../../../../shared/client_snack.dart';
+import '../../../../../../../core/widgets/widgets.dart';
 
 /// الصورة والاسم والكود، وأزرار التواصل السريعة.
 class ClientDetailsHeader extends StatelessWidget {
@@ -47,7 +47,7 @@ class ClientDetailsHeader extends StatelessWidget {
               runSpacing: 4.h,
               children: [
                 if (client.clientCode != null)
-                  ClientChip(
+                  AppChip(
                     label: client.clientCode!,
                     color: AppColors.mainAppColor,
                     background: AppColors.mainLight,
@@ -63,7 +63,7 @@ class ClientDetailsHeader extends StatelessWidget {
               address: client.address,
               size: 44,
               onUnavailable: () =>
-                  ClientSnack.error(context, 'common.app_not_installed'.tr()),
+                  AppSnack.error(context, 'common.app_not_installed'.tr()),
             ),
           ],
         ),

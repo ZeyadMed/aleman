@@ -5,10 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../../core/enum/status.dart';
 import '../../../../../../../core/extensions/extensions.dart';
-import '../../../../shared/client_snack.dart';
-import '../../../../shared/client_state_views.dart';
 import '../logic/blacklist_bloc.dart';
 import 'blacklist_card.dart';
+import '../../../../../../../core/widgets/widgets.dart';
 
 /// محتوى القائمة السوداء بكل حالاتها.
 class BlacklistBody extends StatelessWidget {
@@ -29,8 +28,8 @@ class BlacklistBody extends StatelessWidget {
         if (clients.isEmpty) {
           return switch (state.status) {
             Status.initial || Status.loading =>
-              const ClientsLoadingView(height: 130),
-            Status.failure => ClientsErrorView(
+              const AppLoadingListView(height: 130),
+            Status.failure => AppErrorView(
                 message: state.errorMessage ?? 'common.error'.tr(),
                 onRetry: () => bloc.add(const LoadBlacklistEvent()),
               ),
@@ -43,12 +42,12 @@ class BlacklistBody extends StatelessWidget {
                       constraints:
                           BoxConstraints(minHeight: constraints.maxHeight),
                       child: bloc.params.search.isNotEmpty
-                          ? ClientsEmptyView(
+                          ? AppEmptyView(
                               title: 'clients.empty_search_title'.tr(),
                               subtitle: 'clients.empty_search_sub'.tr(),
                               icon: Icons.search_off,
                             )
-                          : ClientsEmptyView(
+                          : AppEmptyView(
                               title: 'clients.blacklist_empty_title'.tr(),
                               subtitle: 'clients.blacklist_empty_sub'.tr(),
                               icon: Icons.verified_user_outlined,
@@ -94,7 +93,7 @@ class BlacklistBody extends StatelessWidget {
                 }
                 return BlacklistCard(
                   client: clients[index],
-                  onUnavailable: () => ClientSnack.error(
+                  onUnavailable: () => AppSnack.error(
                     context,
                     'common.app_not_installed'.tr(),
                   ),

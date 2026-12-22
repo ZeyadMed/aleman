@@ -10,11 +10,10 @@ import '../../../../../../../core/extensions/extensions.dart';
 import '../../../../../../../core/helpers/helpers.dart';
 import '../../../../../../../core/router/app_router.dart';
 import '../../../../shared/client_contact_actions.dart';
-import '../../../../shared/client_snack.dart';
-import '../../../../shared/client_state_views.dart';
 import '../../data/clients_list_model_request.dart';
 import '../logic/clients_list_bloc.dart';
 import 'client_card.dart';
+import '../../../../../../../core/widgets/widgets.dart';
 
 /// محتوى الليستة بكل حالاته: تحميل، خطأ، فاضي، وبيانات.
 class ClientsListBody extends StatelessWidget {
@@ -35,8 +34,8 @@ class ClientsListBody extends StatelessWidget {
 
         if (clients.isEmpty) {
           return switch (state.status) {
-            Status.initial || Status.loading => const ClientsLoadingView(),
-            Status.failure => ClientsErrorView(
+            Status.initial || Status.loading => const AppLoadingListView(),
+            Status.failure => AppErrorView(
                 message: state.errorMessage ?? 'common.error'.tr(),
                 onRetry: () => bloc.add(const LoadClientsEvent()),
               ),
@@ -97,7 +96,7 @@ class _ClientsList extends StatelessWidget {
       ),
     );
     if (!ok && context.mounted) {
-      ClientSnack.error(context, 'common.app_not_installed'.tr());
+      AppSnack.error(context, 'common.app_not_installed'.tr());
     }
   }
 
@@ -136,7 +135,7 @@ class _ClientsList extends StatelessWidget {
             onTap: () => context.push(AppRouter.clientDetailsPath(client.id)),
             onRemind: onlyOverdue ? () => _remind(context, client) : null,
             onUnavailable: () =>
-                ClientSnack.error(context, 'common.app_not_installed'.tr()),
+                AppSnack.error(context, 'common.app_not_installed'.tr()),
           );
         },
       ),
@@ -175,7 +174,7 @@ class _ScrollableEmpty extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: ClientsEmptyView(title: title, subtitle: subtitle, icon: icon),
+          child: AppEmptyView(title: title, subtitle: subtitle, icon: icon),
         ),
       ),
     );

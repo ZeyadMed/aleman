@@ -5,8 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../../../core/enum/status.dart';
 import '../../../../../../../core/service_locator/init/init.dart';
 import '../../../../../models/client_details_model.dart';
-import '../../../../shared/client_state_views.dart';
 import '../../../client_details/presentation/logic/client_details_bloc.dart';
+import '../../../../../../../core/widgets/widgets.dart';
 
 /// بيجيب بيانات العميل الكاملة قبل فتح فورم التعديل.
 ///
@@ -35,7 +35,7 @@ class ClientFormLoader extends StatelessWidget {
 
           return Center(
             child: state.status == Status.failure
-                ? ClientsErrorView(
+                ? AppErrorView(
                     message: state.errorMessage ?? 'common.error'.tr(),
                     onRetry: () => context
                         .read<ClientDetailsBloc>()

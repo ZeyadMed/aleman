@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,7 +8,6 @@ import '../../../../../../../core/permissions/permissions.dart';
 import '../../../../../../../core/service_locator/init/init.dart';
 import '../../../../../../../core/widgets/common_widget/custom_app_bar.dart';
 import '../../../../../../../core/widgets/widgets.dart';
-import '../../../../shared/client_search_bar.dart';
 import '../logic/blacklist_bloc.dart';
 import '../widget/blacklist_body.dart';
 import '../widget/blacklist_listener.dart';
@@ -67,8 +67,9 @@ class _BlacklistViewState extends State<_BlacklistView> {
                 top: 8.h,
                 bottom: 12.h,
               ),
-              child: ClientSearchBar(
+              child: AppSearchBar(
                 controller: _searchController,
+                hintText: 'clients.search_hint'.tr(),
                 onChanged: (value) => bloc.add(SearchBlacklistEvent(value)),
                 onClear: () {
                   _searchController.clear();

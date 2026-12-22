@@ -1,21 +1,21 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+part of '../widgets.dart';
 
-import '../../../../../../../core/theme/app_colors.dart';
-import '../../../../../../../core/theme/app_text_theme.dart';
-
-/// كارت قسم في الفورم بعنوان.
-class ClientFormSection extends StatelessWidget {
-  const ClientFormSection({
+/// كارت قسم في الفورم بعنوان وأيقونة.
+class AppFormSection extends StatelessWidget {
+  const AppFormSection({
     super.key,
     required this.title,
     required this.icon,
     required this.children,
+    this.trailing,
   });
 
   final String title;
   final IconData icon;
   final List<Widget> children;
+
+  /// عنصر اختياري جنب العنوان (Switch مثلاً).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +45,7 @@ class ClientFormSection extends StatelessWidget {
                   ),
                 ),
               ),
+              ?trailing,
             ],
           ),
           ...children,

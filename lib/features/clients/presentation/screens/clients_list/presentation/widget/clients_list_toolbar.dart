@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,8 +7,8 @@ import '../../../../../../../core/bloc/paginated_bloc/exports.dart';
 import '../../../../../../../core/extensions/extensions.dart';
 import '../../data/clients_list_model_request.dart';
 import '../logic/clients_list_bloc.dart';
-import '../../../../shared/client_search_bar.dart';
 import 'clients_filter_chips.dart';
+import '../../../../../../../core/widgets/widgets.dart';
 
 /// الجزء الثابت فوق الليستة: البحث وChips الفلترة.
 class ClientsListToolbar extends StatelessWidget {
@@ -28,8 +29,9 @@ class ClientsListToolbar extends StatelessWidget {
       ),
       child: Column(
         children: [
-          ClientSearchBar(
+          AppSearchBar(
             controller: searchController,
+            hintText: 'clients.search_hint'.tr(),
             onChanged: (value) => bloc.add(SearchClientsEvent(value)),
             onClear: () {
               searchController.clear();

@@ -38,8 +38,10 @@ dependencies:
   logger: ^2.5.0
   lottie: ^3.3.1
   path_provider: ^2.1.5
+  pdf: ^3.14.0
   pinput: ^6.0.2
   pretty_dio_logger: ^1.4.0
+  printing: ^6.0.0
   rxdart: ^0.28.0
   shared_preferences: ^2.5.5
   shimmer: ^3.0.0
@@ -83,3 +85,13 @@ flutter:
         - asset: assets/fonts/Alexandria/static/Alexandria-Black.ttf
           weight: 900
 
+
+# الـ splash الأصلية (قبل ما Flutter يبدأ). بعد أي تعديل هنا:
+#   dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/svg/logo_app.png
+  android_12:
+    color: "#FFFFFF"
+    image: assets/splash/splash_android12.png
+  web: false

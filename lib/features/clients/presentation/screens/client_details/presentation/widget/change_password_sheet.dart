@@ -9,7 +9,6 @@ import '../../../../../../../core/theme/app_colors.dart';
 import '../../../../../../../core/theme/app_text_theme.dart';
 import '../../../../../../../core/widgets/widgets.dart';
 import '../../../../shared/client_form_validators.dart';
-import '../../../../shared/client_submit_button.dart';
 import '../logic/client_actions_bloc.dart';
 
 /// BottomSheet تغيير كلمة المرور: كلمة المرور والتأكيد.
@@ -109,16 +108,7 @@ class _ChangePasswordSheetState extends State<ChangePasswordSheet> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Center(
-                        child: Container(
-                          width: 40.w,
-                          height: 4.h,
-                          decoration: BoxDecoration(
-                            color: AppColors.borderDark,
-                            borderRadius: BorderRadius.circular(2.r),
-                          ),
-                        ),
-                      ),
+                      const AppSheetHandle(),
                       SizedBox(height: 16.h),
                       Text(
                         'clients.change_password'.tr(),
@@ -149,7 +139,7 @@ class _ChangePasswordSheetState extends State<ChangePasswordSheet> {
                         ),
                       ],
                       SizedBox(height: 20.h),
-                      ClientSubmitButton(
+                      AppSubmitButton(
                         label: 'common.save'.tr(),
                         loading: loading,
                         onPressed: _submit,

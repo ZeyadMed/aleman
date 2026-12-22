@@ -1,35 +1,37 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+part of '../widgets.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_theme.dart';
-
-/// حقل البحث في ليستة العملاء والقائمة السوداء.
+/// حقل البحث فوق الليستات.
 ///
 /// الـ debounce نفسه متعمول في الـ bloc، فالـ widget دي بتبعت كل تغيير
 /// على طول من غير تأخير محلي.
-class ClientSearchBar extends StatelessWidget {
-  const ClientSearchBar({
+class AppSearchBar extends StatelessWidget {
+  const AppSearchBar({
     super.key,
     required this.controller,
+    required this.hintText,
     required this.onChanged,
     required this.onClear,
+    this.autofocus = false,
   });
 
   final TextEditingController controller;
+
+  /// نص مترجم جاهز.
+  final String hintText;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
       onChanged: onChanged,
+      autofocus: autofocus,
       textInputAction: TextInputAction.search,
       style: AppTextTheme.body2,
       decoration: InputDecoration(
-        hintText: 'clients.search_hint'.tr(),
+        hintText: hintText,
         hintStyle: AppTextTheme.caption.copyWith(color: AppColors.textHint),
         prefixIcon: Icon(Icons.search, size: 20.sp, color: AppColors.textHint),
         suffixIcon: ValueListenableBuilder<TextEditingValue>(

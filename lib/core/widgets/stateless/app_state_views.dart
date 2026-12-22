@@ -1,17 +1,12 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_theme.dart';
+part of '../widgets.dart';
 
 /// حالة فاضية: أيقونة وعنوان ووصف، وزرار اختياري.
-class ClientsEmptyView extends StatelessWidget {
-  const ClientsEmptyView({
+class AppEmptyView extends StatelessWidget {
+  const AppEmptyView({
     super.key,
     required this.title,
     required this.subtitle,
-    this.icon = Icons.people_outline,
+    this.icon = Icons.inbox_outlined,
     this.action,
   });
 
@@ -41,11 +36,7 @@ class ClientsEmptyView extends StatelessWidget {
               child: Icon(icon, size: 36.sp, color: AppColors.mainAppColor),
             ),
             SizedBox(height: 16.h),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: AppTextTheme.h4,
-            ),
+            Text(title, textAlign: TextAlign.center, style: AppTextTheme.h4),
             SizedBox(height: 8.h),
             Text(
               subtitle,
@@ -63,8 +54,8 @@ class ClientsEmptyView extends StatelessWidget {
 }
 
 /// حالة خطأ مع زرار إعادة المحاولة.
-class ClientsErrorView extends StatelessWidget {
-  const ClientsErrorView({super.key, required this.message, this.onRetry});
+class AppErrorView extends StatelessWidget {
+  const AppErrorView({super.key, required this.message, this.onRetry});
 
   final String message;
   final VoidCallback? onRetry;
@@ -72,17 +63,13 @@ class ClientsErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      // نفس سبب [ClientsEmptyView]: يسكرول لو المساحة قلّت.
+      // نفس سبب [AppEmptyView]: يسكرول لو المساحة قلّت.
       child: SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 40.h),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.error_outline,
-              size: 48.sp,
-              color: AppColors.error,
-            ),
+            Icon(Icons.error_outline, size: 48.sp, color: AppColors.error),
             SizedBox(height: 16.h),
             Text(
               message,
@@ -106,17 +93,19 @@ class ClientsErrorView extends StatelessWidget {
   }
 }
 
-/// Shimmer بسيط بشكل كروت، بيتعرض أثناء التحميل الأول.
-class ClientsLoadingView extends StatelessWidget {
-  const ClientsLoadingView({super.key, this.itemCount = 6, this.height = 150});
+/// كروت رمادية بتتعرض مكان الليستة أثناء التحميل الأول.
+class AppLoadingListView extends StatelessWidget {
+  const AppLoadingListView({super.key, this.itemCount = 6, this.height = 150});
 
   final int itemCount;
   final double height;
 
   @override
   Widget build(BuildContext context) {
+    final horizontal = context.contentHorizontalPadding(16.w);
+
     return ListView.separated(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.symmetric(horizontal: horizontal, vertical: 16.h),
       physics: const NeverScrollableScrollPhysics(),
       itemCount: itemCount,
       separatorBuilder: (_, _) => SizedBox(height: 12.h),
@@ -153,8 +142,8 @@ class LoadMoreIndicator extends StatelessWidget {
                 ),
               )
             : SizedBox(
-                width: 24.w,
-                height: 24.w,
+                width: 24.r,
+                height: 24.r,
                 child: const CircularProgressIndicator.adaptive(),
               ),
       ),
