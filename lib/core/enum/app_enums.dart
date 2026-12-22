@@ -206,6 +206,142 @@ enum TreasuryType {
 
   static TreasuryType fromApi(dynamic value) =>
       _fromApi(values, value, (e) => e.apiValue, TreasuryType.unknown);
+
+  /// الأنواع اللي ينفع تتختار في فورم الخزنة. خزن الأرباح افتراضية
+  /// (مفيهاش فلوس حقيقية) ومتتعرضش أبداً كخيار.
+  static const List<TreasuryType> selectable = [main, subRepresentative, bank];
+
+  /// خزنة أرباح افتراضية (مش بتظهر في `treasuries` ولا الـ lookup).
+  bool get isProfits =>
+      this == profits ||
+      this == subRepresentativeProfits ||
+      this == companyProfits;
+}
+
+/// نوع السند/الحركة: قبض (فلوس داخلة) أو صرف (فلوس خارجة).
+enum VoucherType {
+  receipt('Receipt', 'enums.voucher_type.receipt'),
+  payment('Payment', 'enums.voucher_type.payment'),
+  unknown('', 'enums.unknown');
+
+  const VoucherType(this.apiValue, this._key);
+
+  final String apiValue;
+  final String _key;
+
+  String get label => _key.tr();
+
+  bool get isReceipt => this == receipt;
+
+  static VoucherType fromApi(dynamic value) =>
+      _fromApi(values, value, (e) => e.apiValue, VoucherType.unknown);
+}
+
+/// مصدر حركة الخزنة أو السند (`referenceType`).
+///
+/// معنى `referenceId` بيتغير حسب النوع: id المصروف/الإيراد، أو العقد
+/// ([isContract])، أو التحويل، أو السند نفسه ([other]).
+enum TreasuryReferenceType {
+  installment('Installment', 'installment'),
+  supplierPayment('SupplierPayment', 'supplier_payment'),
+  expense('Expense', 'expense'),
+  contractDownPayment('ContractDownPayment', 'contract_down_payment'),
+  transferIn('TransferIn', 'transfer_in'),
+  transferOut('TransferOut', 'transfer_out'),
+  other('Other', 'other'),
+  contract('Contract', 'contract'),
+  supplierPurchase('SupplierPurchase', 'supplier_purchase'),
+  clientOrder('ClientOrder', 'client_order'),
+  representativeCommission('RepresentativeCommission', 'commission_payout'),
+  representativeCommissionPayout(
+    'RepresentativeCommissionPayout',
+    'commission_payout',
+  ),
+  shareholderCapital('ShareholderCapital', 'shareholder_capital'),
+  shareholderCapitalAdjustment(
+    'ShareholderCapitalAdjustment',
+    'shareholder_capital',
+  ),
+  profitDistribution('ProfitDistribution', 'profit_distribution'),
+  profitAccrual('ProfitAccrual', 'profit_accrual'),
+  shareholderProfitCapitalization(
+    'ShareholderProfitCapitalization',
+    'profit_capitalization',
+  ),
+  subAccountTransfer('SubAccountTransfer', 'sub_account'),
+  contractReturn('ContractReturn', 'contract_return'),
+  revenue('Revenue', 'revenue'),
+  revenueRepresentativeCommission(
+    'RevenueRepresentativeCommission',
+    'revenue_commission',
+  ),
+  expenseRepresentativeCommission(
+    'ExpenseRepresentativeCommission',
+    'expense_commission',
+  ),
+  companyCapitalAdjustment('CompanyCapitalAdjustment', 'company_account'),
+  companyProfitShare('CompanyProfitShare', 'company_profit_share'),
+  unknown('', 'unknown');
+
+  const TreasuryReferenceType(this.apiValue, this._key);
+
+  final String apiValue;
+  final String _key;
+
+  String get label => 'enums.reference_type.$_key'.tr();
+
+  /// `referenceId` = id العقد → زرار "فتح العقد".
+  bool get isContract =>
+      this == installment ||
+      this == contractDownPayment ||
+      this == contract ||
+      this == contractReturn;
+
+  bool get isTransfer => this == transferIn || this == transferOut;
+
+  static TreasuryReferenceType fromApi(dynamic value) => _fromApi(
+        values,
+        value,
+        (e) => e.apiValue,
+        TreasuryReferenceType.unknown,
+      );
+}
+
+/// نوع الطرف في الحركة أو السند (`partyType` / `relatedPartyType`).
+enum TreasuryPartyType {
+  customer('Customer', 'customer'),
+  supplier('Supplier', 'supplier'),
+  shareholder('Shareholder', 'shareholder'),
+  representative('Representative', 'representative'),
+  subAccount('SubAccount', 'sub_account'),
+  treasury('Treasury', 'treasury'),
+  company('Company', 'company'),
+  expense('Expense', 'expense'),
+  revenue('Revenue', 'revenue'),
+  commissionPayout('CommissionPayout', 'commission_payout'),
+
+  /// سند مجمّع (ترحيل الأرباح لرأس المال).
+  shareholders('Shareholders', 'shareholders'),
+  other('Other', 'other'),
+  unknown('', 'unknown');
+
+  const TreasuryPartyType(this.apiValue, this._key);
+
+  final String apiValue;
+  final String _key;
+
+  String get label => 'enums.party_type.$_key'.tr();
+
+  /// الأطراف اللي ليها بحث في `vouchers/parties`.
+  bool get isSearchable =>
+      this == customer ||
+      this == supplier ||
+      this == shareholder ||
+      this == subAccount ||
+      this == representative;
+
+  static TreasuryPartyType fromApi(dynamic value) =>
+      _fromApi(values, value, (e) => e.apiValue, TreasuryPartyType.unknown);
 }
 
 /// حالة العميل بالنسبة للأقساط المتأخرة.

@@ -114,25 +114,27 @@ class _ClientPickerViewState extends State<_ClientPickerView> {
 
     if (clients.isEmpty) {
       return switch (state.status) {
-        Status.initial || Status.loading =>
-          const Center(child: CircularProgressIndicator.adaptive()),
+        Status.initial || Status.loading => const Center(
+          child: CircularProgressIndicator.adaptive(),
+        ),
         Status.failure => AppErrorView(
-            message: state.errorMessage ?? 'common.error'.tr(),
-            onRetry: () => bloc.add(const LoadClientPickerEvent()),
-          ),
+          message: state.errorMessage ?? 'common.error'.tr(),
+          onRetry: () => bloc.add(const LoadClientPickerEvent()),
+        ),
         _ => SingleChildScrollView(
-            child: AppEmptyView(
-              icon: Icons.person_search_outlined,
-              title: 'contracts.no_clients'.tr(),
-              subtitle: bloc.search.isEmpty
-                  ? 'contracts.no_clients_sub'.tr()
-                  : 'contracts.no_clients_search'.tr(),
-            ),
+          child: AppEmptyView(
+            icon: Icons.person_search_outlined,
+            title: 'contracts.no_clients'.tr(),
+            subtitle: bloc.search.isEmpty
+                ? 'contracts.no_clients_sub'.tr()
+                : 'contracts.no_clients_search'.tr(),
           ),
+        ),
       };
     }
 
-    final hasFooter = state.data?.hasMore == true ||
+    final hasFooter =
+        state.data?.hasMore == true ||
         state.status == Status.isLoadingMoreFailure;
 
     return ListView.separated(
@@ -199,9 +201,10 @@ class _ClientTile extends StatelessWidget {
         ),
       ),
       subtitle: Text(
-        [client.phoneNumber, client.address]
-            .where((part) => part.trim().isNotEmpty)
-            .join(' · '),
+        [
+          client.phoneNumber,
+          client.address,
+        ].where((part) => part.trim().isNotEmpty).join(' · '),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: AppTextTheme.caption,

@@ -84,6 +84,44 @@ class AppDrawerItem {
             labelKey: 'drawer.representative_requests',
             route: AppRouter.representativeRequests,
           ),
+        if (p.canViewTreasury) ...const [
+          AppDrawerItem(
+            icon: Icons.account_balance_outlined,
+            labelKey: 'drawer.treasuries',
+            route: AppRouter.treasuries,
+          ),
+          AppDrawerItem(
+            icon: Icons.swap_vert_rounded,
+            labelKey: 'drawer.treasury_operations',
+            route: AppRouter.treasuryOperations,
+          ),
+          AppDrawerItem(
+            icon: Icons.compare_arrows_rounded,
+            labelKey: 'drawer.treasury_transfers',
+            route: AppRouter.treasuryTransfers,
+          ),
+          AppDrawerItem(
+            icon: Icons.receipt_outlined,
+            labelKey: 'drawer.vouchers',
+            route: AppRouter.vouchers,
+          ),
+          AppDrawerItem(
+            icon: Icons.payments_outlined,
+            labelKey: 'drawer.finance',
+            route: AppRouter.finance,
+          ),
+          AppDrawerItem(
+            icon: Icons.insights_outlined,
+            labelKey: 'drawer.monthly_profits',
+            route: AppRouter.monthlyProfits,
+          ),
+        ],
+        if (p.canViewFinancialSeparation)
+          const AppDrawerItem(
+            icon: Icons.pie_chart_outline,
+            labelKey: 'drawer.financial_separation',
+            route: AppRouter.financialSeparation,
+          ),
         if (p.canManageAppUsers)
           const AppDrawerItem(
             icon: Icons.manage_accounts_outlined,

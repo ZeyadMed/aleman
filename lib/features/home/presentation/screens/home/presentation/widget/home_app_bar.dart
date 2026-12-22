@@ -1,3 +1,4 @@
+import 'package:aleman/core/theme/app_colors.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -21,6 +22,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
         tooltip: 'drawer.open'.tr(),
         onPressed: () => AppDrawerShell.of(context).toggle(),
         icon: Icon(Icons.menu_rounded, size: 26.sp),
+        color: AppColors.mainAppColor,
       ),
       actions: [
         if (getIt<PermissionsService>().canViewBalanceCheck)

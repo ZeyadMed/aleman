@@ -17,6 +17,14 @@ abstract final class AppPermissions {
   static const String treasuryView = 'Treasury.View';
   static const String treasuryFullAccess = 'Treasury.FullAccess';
 
+  // ─── السندات والمصروفات والإيرادات ────────────────────────
+  static const String vouchersFullAccess = 'Vouchers.FullAccess';
+
+  // ─── الحسابات الفرعية والمساهمين والموردين ────────────────
+  static const String subAccountsFullAccess = 'SubAccounts.FullAccess';
+  static const String shareholdersFullAccess = 'Shareholders.FullAccess';
+  static const String suppliersFullAccess = 'Suppliers.FullAccess';
+
   // ─── المناديب والمستخدمين ─────────────────────────────────
   /// إدارة المناديب وحسابات الدخول (Admin و GeneralManager بس).
   static const String userManagement = 'UserManagement';

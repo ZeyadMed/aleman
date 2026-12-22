@@ -9,6 +9,7 @@ import '../home_service_locator/home_service_locator.dart';
 import '../representatives_service_locator/representatives_service_locator.dart';
 import '../service_locator.dart';
 import '../theme_service_locator/theme_service_locator.dart';
+import '../treasury_service_locator/treasury_service_locator.dart';
 
 final GetIt getIt = GetIt.instance;
 
@@ -22,5 +23,6 @@ abstract interface class DI {
     await HomeServiceLocator.execute(getIt: getIt);
     await RepresentativesServiceLocator.execute(getIt: getIt);
     await AppUsersServiceLocator.execute(getIt: getIt);
+    await TreasuryServiceLocator.execute(getIt: getIt);
   }
 }

@@ -24,6 +24,20 @@ import 'package:aleman/features/representatives/presentation/screens/representat
 import 'package:aleman/features/representatives/presentation/screens/representative_statement/presentation/screen/representative_statement_screen.dart';
 import 'package:aleman/features/representatives/presentation/screens/representative_treasuries/presentation/screen/representative_treasuries_screen.dart';
 import 'package:aleman/features/representatives/presentation/screens/representatives_list/presentation/screen/representatives_list_screen.dart';
+import 'package:aleman/features/treasury/presentation/screens/treasuries_list/presentation/screen/treasuries_list_screen.dart';
+import 'package:aleman/features/treasury/presentation/screens/treasury_details/presentation/screen/treasury_details_screen.dart';
+import 'package:aleman/features/treasury/presentation/screens/treasury_form/presentation/screen/treasury_form_screen.dart';
+import 'package:aleman/features/treasury/presentation/screens/treasury_operations/presentation/screen/treasury_operations_screen.dart';
+import 'package:aleman/features/treasury/presentation/screens/treasury_transfers/presentation/screen/treasury_transfers_screen.dart';
+import 'package:aleman/features/treasury/presentation/screens/vouchers_list/presentation/screen/vouchers_list_screen.dart';
+import 'package:aleman/features/treasury/presentation/screens/voucher_details/presentation/screen/voucher_details_screen.dart';
+import 'package:aleman/features/treasury/presentation/screens/voucher_form/presentation/screen/voucher_form_screen.dart';
+import 'package:aleman/features/treasury/presentation/screens/finance/presentation/screen/finance_screen.dart';
+import 'package:aleman/features/treasury/presentation/screens/monthly_profits/presentation/screen/monthly_profits_screen.dart';
+import 'package:aleman/features/treasury/presentation/screens/financial_separation/presentation/screen/financial_separation_screen.dart';
+import 'package:aleman/features/treasury/models/treasury_model.dart';
+import 'package:aleman/features/treasury/models/voucher_model.dart';
+import 'package:aleman/features/treasury/models/finance_entry_model.dart';
 import 'package:aleman/features/splash/splash_screen.dart';
 import 'package:aleman/main.dart';
 import 'package:go_router/go_router.dart';
@@ -128,6 +142,42 @@ abstract class AppRouter {
   /// `0` = الإدارة.
   static String representativeStatementPath(int id) =>
       '/representatives/$id/statement';
+
+  // ─── Treasury (الخزن والسندات) ────────────────────────────────
+  static const String treasuries = '/treasuries';
+  static const String treasuryCreate = '/treasuries/new';
+
+  /// حركات كل الخزن (فوقها Chips للفلترة بالخزنة).
+  static const String treasuryOperations = '/treasuries/operations';
+  static const String treasuryTransfers = '/treasuries/transfers';
+  static const String monthlyProfits = '/treasuries/monthly-profits';
+  static const String treasuryDetails = '/treasuries/:id';
+  static const String treasuryEdit = '/treasuries/:id/edit';
+
+  static const String vouchers = '/vouchers';
+  static const String voucherCreate = '/vouchers/new';
+  static const String voucherDetails = '/vouchers/:id';
+  static const String voucherEdit = '/vouchers/:id/edit';
+
+  /// المصروفات والإيرادات في شاشة واحدة بـ TabBar.
+  static const String finance = '/finance';
+  static const String financialSeparation = '/financial-separation';
+
+  /// ابعت `Treasury` في `extra` عشان الـ header يظهر على طول.
+  static String treasuryDetailsPath(int id) => '/treasuries/$id';
+
+  /// ابعت `Treasury` في `extra` عشان الفورم يتملي على طول.
+  static String treasuryEditPath(int id) => '/treasuries/$id/edit';
+
+  /// ابعت `Voucher` في `extra` عشان الإيصال يظهر على طول.
+  static String voucherDetailsPath(int id) => '/vouchers/$id';
+
+  /// ابعت `Voucher` في `extra` عشان الفورم يتملي على طول.
+  static String voucherEditPath(int id) => '/vouchers/$id/edit';
+
+  /// [revenues] = تبويب الإيرادات يبقى المفتوح.
+  static String financePath({bool revenues = false}) =>
+      _withQuery(finance, {if (revenues) 'tab': 'revenues'});
 
   // ─── App users (المستخدمين) ──────────────────────────────────
   static const String appUsers = '/app-users';
@@ -310,6 +360,83 @@ abstract class AppRouter {
       GoRoute(
         path: myAccount,
         builder: (context, state) => const RepresentativeStatementScreen(),
+      ),
+
+      // ─── Treasury ──────────────────────────────────────────
+      // المسارات الثابتة قبل `:id`.
+      GoRoute(
+        path: treasuries,
+        builder: (context, state) => const TreasuriesListScreen(),
+      ),
+      GoRoute(
+        path: treasuryCreate,
+        builder: (context, state) => const TreasuryFormScreen(),
+      ),
+      GoRoute(
+        path: treasuryOperations,
+        builder: (context, state) => const TreasuryOperationsScreen(),
+      ),
+      GoRoute(
+        path: treasuryTransfers,
+        builder: (context, state) => const TreasuryTransfersScreen(),
+      ),
+      GoRoute(
+        path: monthlyProfits,
+        builder: (context, state) => const MonthlyProfitsScreen(),
+      ),
+      GoRoute(
+        path: treasuryDetails,
+        redirect: (context, state) =>
+            _idParam(state) == null ? treasuries : null,
+        builder: (context, state) => TreasuryDetailsScreen(
+          treasuryId: _idParam(state)!,
+          initial: state.extra is Treasury ? state.extra as Treasury : null,
+        ),
+      ),
+      GoRoute(
+        path: treasuryEdit,
+        redirect: (context, state) =>
+            _idParam(state) == null ? treasuries : null,
+        builder: (context, state) => TreasuryFormScreen(
+          treasuryId: _idParam(state)!,
+          initial: state.extra is Treasury ? state.extra as Treasury : null,
+        ),
+      ),
+      GoRoute(
+        path: vouchers,
+        builder: (context, state) => const VouchersListScreen(),
+      ),
+      GoRoute(
+        path: voucherCreate,
+        builder: (context, state) => const VoucherFormScreen(),
+      ),
+      GoRoute(
+        path: voucherDetails,
+        redirect: (context, state) => _idParam(state) == null ? vouchers : null,
+        builder: (context, state) => VoucherDetailsScreen(
+          voucherId: _idParam(state)!,
+          initial: state.extra is Voucher ? state.extra as Voucher : null,
+        ),
+      ),
+      GoRoute(
+        path: voucherEdit,
+        redirect: (context, state) => _idParam(state) == null ? vouchers : null,
+        builder: (context, state) => VoucherFormScreen(
+          voucherId: _idParam(state)!,
+          initial: state.extra is Voucher ? state.extra as Voucher : null,
+        ),
+      ),
+      GoRoute(
+        path: finance,
+        builder: (context, state) => FinanceScreen(
+          initialKind: state.uri.queryParameters['tab'] == 'revenues'
+              ? FinanceKind.revenue
+              : FinanceKind.expense,
+        ),
+      ),
+      GoRoute(
+        path: financialSeparation,
+        builder: (context, state) => const FinancialSeparationScreen(),
       ),
 
       // ─── App users ─────────────────────────────────────────

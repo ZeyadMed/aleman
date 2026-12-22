@@ -141,4 +141,55 @@ abstract interface class Endpoints {
   /// `POST` من غير body — عليه الـ wrapper. [id] = `appUser.id` (GUID).
   static String appUserImpersonate(String id) =>
       '/api/dashboard/app-users/$id/impersonate';
+
+  // ─── Dashboard · Treasury (الخزن والسندات) ──────────────────
+  // ⚠️ [treasuries] و[treasury] من غير `{statusCode, message, data}` —
+  // شوف `TreasuriesDataSource`.
+
+  /// `GET` كل الخزن (array من غير pagination)، و`POST` إضافة.
+  static const String treasuries = '/api/dashboard/treasuries';
+
+  /// `GET` تفاصيل، و`PUT` تعديل، و`DELETE` حذف.
+  static String treasury(int id) => '/api/dashboard/treasuries/$id';
+
+  /// حركات الخزن (paginated). من غير `treasuryId` = كل الخزن.
+  static const String treasuryOperations =
+      '/api/dashboard/treasuries/operations';
+
+  /// `PUT` تعديل حركة، و`DELETE` حذفها (العملية الأصلية بتتعكس).
+  static String treasuryOperation(int id) =>
+      '/api/dashboard/treasuries/operations/$id';
+
+  /// `GET` التحويلات (paginated)، و`POST` تحويل جديد.
+  static const String treasuryTransfers = '/api/dashboard/treasuries/transfers';
+
+  static String treasuryTransfer(int id) =>
+      '/api/dashboard/treasuries/transfers/$id';
+
+  /// `year` و`representativeId` (0 = الإدارة). المندوب بيتفرض عليه نفسه.
+  static const String monthlyProfits =
+      '/api/dashboard/treasuries/monthly-profits';
+
+  /// 403 للمندوب.
+  static const String financialSeparation =
+      '/api/dashboard/financial-separation';
+
+  /// `GET` السندات (paginated + `type` و`search` و`sortBy`)، و`POST` سند يدوي.
+  static const String vouchers = '/api/dashboard/vouchers';
+
+  static String voucher(int id) => '/api/dashboard/vouchers/$id';
+
+  /// البحث عن طرف السند — 20 نتيجة بالكتير لكل نوع.
+  static const String voucherParties = '/api/dashboard/vouchers/parties';
+
+  /// تصنيفات رأس المال (paginated + `search`) — لسند المساهم.
+  static const String capitalClassifications =
+      '/api/dashboard/shareholders/capital-classifications';
+
+  /// `GET` (paginated + `summary`)، و`POST` إضافة.
+  static const String expenses = '/api/dashboard/expenses';
+  static String expense(int id) => '/api/dashboard/expenses/$id';
+
+  static const String revenues = '/api/dashboard/revenues';
+  static String revenue(int id) => '/api/dashboard/revenues/$id';
 }

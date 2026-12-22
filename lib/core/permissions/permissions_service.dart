@@ -141,4 +141,68 @@ class PermissionsService {
 
   /// حسابات الدخول (`app-users/*`) والدخول بحساب مندوب.
   bool get canManageAppUsers => has(AppPermissions.userManagement);
+
+  // ─── اختصارات موديول الخزن والسندات ───────────────────────
+
+  bool get isSupervisor => _role == AppRoles.supervisor;
+
+  /// الخزن والحركات والتحويلات والسندات والمصروفات والإيرادات والأرباح
+  /// الشهرية (كل الأدوار).
+  bool get canViewTreasury =>
+      has(AppPermissions.treasuryView) || canManageTreasury;
+
+  /// إضافة وتعديل وحذف الخزن والتحويلات (Admin و GeneralManager و
+  /// Accountant).
+  bool get canManageTreasury => has(AppPermissions.treasuryFullAccess);
+
+  /// السندات والمصروفات والإيرادات (كل الأدوار ما عدا المشرف).
+  bool get canManageVouchers => has(AppPermissions.vouchersFullAccess);
+
+  bool get canManageSubAccounts => has(AppPermissions.subAccountsFullAccess);
+
+  bool get canManageShareholders => has(AppPermissions.shareholdersFullAccess);
+
+  bool get canManageSuppliers => has(AppPermissions.suppliersFullAccess);
+
+  /// الفصل المالي: المندوب بياخد 403.
+  bool get canViewFinancialSeparation => canViewTreasury && !isRepresentative;
+
+  /// فلتر المندوب في المصروفات والإيرادات واختياره في الفورم. المندوب
+  /// السيرفر بيسجّل باسمه تلقائياً.
+  bool get canAssignFinanceRepresentative => !isRepresentative;
+
+  /// تعديل/حذف حركة خزنة أو سند حسب مصدره. **لازم** كمان `canEdit` /
+  /// `canDelete` من السيرفر يبقوا `true` — دول مش بيراعوا دور المستخدم.
+  bool canChangeTreasuryEntry(TreasuryReferenceType type) => switch (type) {
+        TreasuryReferenceType.other ||
+        TreasuryReferenceType.expense ||
+        TreasuryReferenceType.revenue =>
+          canManageVouchers,
+        TreasuryReferenceType.supplierPayment =>
+          canManageVouchers && canManageSuppliers,
+        TreasuryReferenceType.subAccountTransfer => canManageSubAccounts,
+        TreasuryReferenceType.installment => canManageClients,
+        TreasuryReferenceType.shareholderCapitalAdjustment ||
+        TreasuryReferenceType.companyCapitalAdjustment =>
+          canManageShareholders && !isRepresentative,
+        TreasuryReferenceType.transferIn ||
+        TreasuryReferenceType.transferOut ||
+        TreasuryReferenceType.representativeCommissionPayout =>
+          canManageTreasury && !isRepresentative,
+        _ => false,
+      };
+
+  /// أنواع الأطراف المتاحة في السند اليدوي الجديد.
+  ///
+  /// المندوب: من غير مساهم ولا مندوب. المحاسب: من غير مساهم ولا حساب
+  /// فرعي. المساهم كمان محتاج `Shareholders.FullAccess`.
+  List<TreasuryPartyType> get voucherPartyTypes => [
+        TreasuryPartyType.other,
+        TreasuryPartyType.customer,
+        TreasuryPartyType.supplier,
+        if (!isRepresentative) TreasuryPartyType.representative,
+        if (!isAccountant && canManageSubAccounts) TreasuryPartyType.subAccount,
+        if (!isRepresentative && !isAccountant && canManageShareholders)
+          TreasuryPartyType.shareholder,
+      ];
 }

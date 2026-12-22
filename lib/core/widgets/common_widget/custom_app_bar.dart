@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../theme/app_colors.dart';
 import '../../theme/text_styles.dart';
 import '../widgets.dart';
 import 'package:flutter/material.dart';
@@ -11,9 +12,14 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       this.actions,
       this.leading,
       this.backgroundColor,
+      this.foregroundColor,
       this.titleStyle});
   final String? title;
   final Color? backgroundColor;
+
+  /// لون زرار الرجوع والأيقونات. الثيم العام بيخليهم أبيض (للـ AppBar
+  /// الأزرق)، والـ AppBar ده خلفيته بيضا، فالافتراضي [AppColors.mainAppColor].
+  final Color? foregroundColor;
   final TextStyle? titleStyle;
   final PreferredSizeWidget? bottom;
   final List<Widget>? actions;
@@ -27,6 +33,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         style: titleStyle ?? TextStyles.darkBold20,
       ),
       backgroundColor: backgroundColor ?? Colors.white,
+      foregroundColor: foregroundColor ?? AppColors.mainAppColor,
       forceMaterialTransparency: true,
       elevation: 0,
       centerTitle: true,
