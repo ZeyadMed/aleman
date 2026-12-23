@@ -242,4 +242,44 @@ abstract interface class Endpoints {
   /// `POST` دفعة على الفاتورة دي بس (مبتتعدلش ولا بتتحذف).
   static String purchaseInvoicePayments(int id) =>
       '/api/dashboard/supplier-purchase-invoices/$id/payments';
+
+  // ─── Dashboard · Warehouses & inventory (المخازن والمخزون) ────
+  // المندوب: المخازن والجرد متفلترين على المخازن اللي فيها حركة من
+  // عقوده أو فواتيره، بس الأرصدة والقيم أرقام المخزن كله.
+
+  /// `GET` كل المخازن (array من غير pagination)، و`POST` إضافة.
+  static const String warehouses = '/api/dashboard/warehouses';
+
+  /// `GET` تفاصيل، و`PUT` تعديل (بيستبدل المخزن كله)، و`DELETE` حذف.
+  static String warehouse(int id) => '/api/dashboard/warehouses/$id';
+
+  /// ملخص المخازن بالأرقام (array من غير pagination).
+  static const String warehousesSummary = '/api/dashboard/warehouses/summary';
+
+  /// جرد المخزون (paginated): `warehouseId` / `search` / `onlyAvailable` /
+  /// `onlyUnavailable`. كل صف = منتج في مخزن.
+  static const String warehousesInventory =
+      '/api/dashboard/warehouses/inventory';
+
+  /// إجماليات الجرد بنفس فلاتر [warehousesInventory] (كل الصفوف مش الصفحة).
+  static const String warehousesInventoryTotals =
+      '/api/dashboard/warehouses/inventory/totals';
+
+  /// تنبيهات المخزون (`level` اختياري) — من غير pagination.
+  static const String inventoryAlerts = '/api/dashboard/inventory/alerts';
+
+  // ─── Dashboard · Products & categories (المنتجات والتصنيفات) ──
+  /// `GET` الليستة (paginated + `search` / `categoryId`)، و`POST` إضافة
+  /// (multipart/form-data — الرد من غير wrapper).
+  static const String products = '/api/dashboard/products';
+
+  /// `GET` تفاصيل (من غير wrapper، و404 نص عادي)، و`PUT` تعديل (multipart،
+  /// بيستبدل المنتج كله)، و`DELETE` حذف.
+  static String product(int id) => '/api/dashboard/products/$id';
+
+  /// `GET` الليستة (paginated + `search`)، و`POST` إضافة.
+  static const String categories = '/api/dashboard/categories';
+
+  /// `GET` تفاصيل، و`PUT` تعديل، و`DELETE` حذف (المنتجات بتفضل من غير تصنيف).
+  static String category(int id) => '/api/dashboard/categories/$id';
 }

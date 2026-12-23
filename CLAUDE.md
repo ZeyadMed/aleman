@@ -387,7 +387,7 @@ class XServiceLocator {
 
 وبعدين سجّلها في `DI.execute()`.
 
-> ترتيب التسجيل في `init.dart`: Shared → Auth → Theme → Clients → Contracts → Home → Representatives → AppUsers. الـ `Shared` لازم الأول (فيه `SessionStorage` و `SessionManager` و `Dio`).
+> ترتيب التسجيل في `init.dart`: Shared → Auth → Theme → Clients → Contracts → Home → Representatives → AppUsers → Treasury → Suppliers → Inventory. الـ `Shared` لازم الأول (فيه `SessionStorage` و `SessionManager` و `Dio`).
 
 ---
 

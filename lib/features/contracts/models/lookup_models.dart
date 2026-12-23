@@ -16,15 +16,23 @@ class LookupItem extends Equatable implements Lookup {
   @override
   final String name;
 
-  const LookupItem({required this.id, required this.name});
+  /// `warehouses/lookup` بيرجع المخازن الموقوفة ومن غير `isActive`، فالقيمة
+  /// دي بتتحدد من `GET warehouses` (شوف `ContractLookupsDataSource`)، و
+  /// `LookupPickerSheet` بيخفي الموقوف من الاختيارات.
+  final bool isActive;
+
+  const LookupItem({required this.id, required this.name, this.isActive = true});
 
   factory LookupItem.fromJson(Map<String, dynamic> json) => LookupItem(
         id: AppJson.toInt(json['id']) ?? 0,
         name: AppJson.string(json['name']) ?? '',
       );
 
+  LookupItem copyWith({bool? isActive}) =>
+      LookupItem(id: id, name: name, isActive: isActive ?? this.isActive);
+
   @override
-  List<Object?> get props => [id, name];
+  List<Object?> get props => [id, name, isActive];
 }
 
 /// خزنة. ليستة السيرفر من غير خزن الأرباح، والمندوب بيشوف خزنه هو

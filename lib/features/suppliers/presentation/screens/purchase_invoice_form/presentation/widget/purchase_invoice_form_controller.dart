@@ -86,6 +86,7 @@ class PurchaseInvoiceFormController extends ChangeNotifier {
     this.initial,
     int? supplierId,
     String? supplierName,
+    int? productId,
   }) : supplierId = initial?.supplierId ?? supplierId,
        supplierName = initial?.supplierName ?? supplierName,
        warehouseId = initial?.warehouseId,
@@ -108,7 +109,8 @@ class PurchaseInvoiceFormController extends ChangeNotifier {
        notes = TextEditingController(text: initial?.notes ?? '') {
     final lines = initial?.items ?? const <PurchaseInvoiceLine>[];
     if (lines.isEmpty) {
-      _items.add(PurchaseInvoiceItemDraft());
+      // [productId] من "طلب شراء" في تنبيهات المخزون.
+      _items.add(PurchaseInvoiceItemDraft(productId: productId));
     } else {
       for (final line in lines) {
         _items.add(PurchaseInvoiceItemDraft.fromLine(line, direct: isDirect));

@@ -128,6 +128,35 @@ class AppDrawerItem {
             labelKey: 'drawer.purchase_invoices',
             route: AppRouter.purchaseInvoices,
           ),
+        if (p.canViewWarehouses) ...const [
+          AppDrawerItem(
+            icon: Icons.warehouse_outlined,
+            labelKey: 'drawer.warehouses',
+            route: AppRouter.warehouses,
+          ),
+          AppDrawerItem(
+            icon: Icons.fact_check_outlined,
+            labelKey: 'drawer.inventory',
+            route: AppRouter.inventory,
+          ),
+          AppDrawerItem(
+            icon: Icons.notifications_active_outlined,
+            labelKey: 'drawer.stock_alerts',
+            route: AppRouter.stockAlerts,
+          ),
+        ],
+        if (p.canViewProducts) ...const [
+          AppDrawerItem(
+            icon: Icons.inventory_2_outlined,
+            labelKey: 'drawer.products',
+            route: AppRouter.products,
+          ),
+          AppDrawerItem(
+            icon: Icons.category_outlined,
+            labelKey: 'drawer.categories',
+            route: AppRouter.categories,
+          ),
+        ],
         if (p.canViewFinancialSeparation)
           const AppDrawerItem(
             icon: Icons.pie_chart_outline,

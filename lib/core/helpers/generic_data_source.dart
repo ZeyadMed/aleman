@@ -204,6 +204,7 @@ class GenericDataSource {
   /// - [fields]: القيم النصية، والقيم الـ `null` بتتشال قبل الإرسال.
   /// - [files]: الملفات، وبتتحوّل لـ [MultipartFile] **جديد في كل محاولة**،
   ///   عشان الطلب يفضل شغّال لو اتعاد بعد تجديد التوكن.
+  /// - [onSendProgress]: نسبة الرفع (`sent` / `total`).
   Future<Either<Failure, T>> sendMultipart<T>({
     required String endpoint,
     String method = 'POST',
@@ -212,6 +213,7 @@ class GenericDataSource {
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
     T Function(dynamic json)? fromJson,
+    ProgressCallback? onSendProgress,
   }) async {
     final cleanFields = Map<String, dynamic>.from(fields)
       ..removeWhere((key, value) => value == null);
@@ -221,6 +223,7 @@ class GenericDataSource {
       method: method,
       queryParameters: queryParameters,
       headers: headers,
+      onSendProgress: onSendProgress,
       buildFormData: () async => FormData.fromMap({
         ...cleanFields,
         if (files != null)

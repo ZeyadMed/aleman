@@ -46,6 +46,16 @@ import 'package:aleman/features/suppliers/presentation/screens/purchase_invoice_
 import 'package:aleman/features/suppliers/presentation/screens/purchase_invoices_list/presentation/screen/purchase_invoices_list_screen.dart';
 import 'package:aleman/features/suppliers/presentation/screens/supplier_statement/presentation/screen/supplier_statement_screen.dart';
 import 'package:aleman/features/suppliers/presentation/screens/suppliers_list/presentation/screen/suppliers_list_screen.dart';
+import 'package:aleman/features/inventory/models/product_model.dart';
+import 'package:aleman/features/inventory/models/warehouse_model.dart';
+import 'package:aleman/features/inventory/presentation/screens/categories/presentation/screen/categories_screen.dart';
+import 'package:aleman/features/inventory/presentation/screens/inventory/presentation/screen/inventory_screen.dart';
+import 'package:aleman/features/inventory/presentation/screens/product_details/presentation/screen/product_details_screen.dart';
+import 'package:aleman/features/inventory/presentation/screens/product_form/presentation/screen/product_form_screen.dart';
+import 'package:aleman/features/inventory/presentation/screens/products/presentation/screen/products_screen.dart';
+import 'package:aleman/features/inventory/presentation/screens/stock_alerts/presentation/screen/stock_alerts_screen.dart';
+import 'package:aleman/features/inventory/presentation/screens/warehouse_details/presentation/screen/warehouse_details_screen.dart';
+import 'package:aleman/features/inventory/presentation/screens/warehouses/presentation/screen/warehouses_screen.dart';
 import 'package:aleman/main.dart';
 import 'package:go_router/go_router.dart';
 
@@ -200,12 +210,17 @@ abstract class AppRouter {
 
   /// [direct] = فاتورة مباشرة. [supplierId] بيتحدد مسبقاً في الفورم (ابعت
   /// `LookupItem` في `extra` عشان الاسم يظهر على طول).
+  ///
+  /// [productId] بيتحدد في أول صنف (من "طلب شراء" في تنبيهات المخزون) —
+  /// للفاتورة المخزنية بس.
   static String purchaseInvoiceCreatePath({
     bool direct = false,
     int? supplierId,
+    int? productId,
   }) => _withQuery(purchaseInvoiceCreate, {
     if (direct) 'direct': '1',
     if (supplierId != null) 'supplierId': '$supplierId',
+    if (productId != null) 'productId': '$productId',
   });
 
   /// ابعت `PurchaseInvoiceDetails` في `extra` عشان التفاصيل تظهر على طول.
@@ -214,6 +229,40 @@ abstract class AppRouter {
   /// ابعت `PurchaseInvoiceDetails` في `extra` — الفورم بيتملي منها، ومن
   /// غيرها بيحمّلها الأول.
   static String purchaseInvoiceEditPath(int id) => '/purchase-invoices/$id/edit';
+
+  // ─── Inventory (المخازن والمنتجات) ───────────────────────────
+  /// ملخص المخازن — الشاشة الرئيسية للموديول.
+  static const String warehouses = '/warehouses';
+  static const String warehouseDetails = '/warehouses/:id';
+
+  /// جرد المخزون (كل المخازن)، و`?warehouseId=` لمخزن واحد.
+  static const String inventory = '/inventory';
+  static const String stockAlerts = '/inventory/alerts';
+
+  /// `?categoryId=` بيفتح الليستة على تصنيف معيّن.
+  static const String products = '/products';
+  static const String productCreate = '/products/new';
+  static const String productDetails = '/products/:id';
+  static const String productEdit = '/products/:id/edit';
+  static const String categories = '/categories';
+
+  /// ابعت `WarehouseSummary` (أو `Warehouse`) في `extra` عشان البيانات
+  /// تظهر على طول من غير طلب.
+  static String warehouseDetailsPath(int id) => '/warehouses/$id';
+
+  static String inventoryPath({int? warehouseId}) => _withQuery(inventory, {
+    if (warehouseId != null) 'warehouseId': '$warehouseId',
+  });
+
+  static String productsPath({int? categoryId}) => _withQuery(products, {
+    if (categoryId != null) 'categoryId': '$categoryId',
+  });
+
+  /// ابعت `Product` في `extra` عشان التفاصيل تظهر على طول.
+  static String productDetailsPath(int id) => '/products/$id';
+
+  /// ابعت `Product` في `extra` — الفورم بيتملي منه، ومن غيره بيحمّله الأول.
+  static String productEditPath(int id) => '/products/$id/edit';
 
   // ─── App users (المستخدمين) ──────────────────────────────────
   static const String appUsers = '/app-users';
@@ -500,8 +549,10 @@ abstract class AppRouter {
           final extra = state.extra is LookupItem
               ? state.extra as LookupItem
               : null;
+          final productId = int.tryParse(query['productId'] ?? '');
           return PurchaseInvoiceFormScreen(
             isDirect: query['direct'] == '1',
+            productId: productId,
             supplier:
                 extra ??
                 (supplierId == null
@@ -531,6 +582,72 @@ abstract class AppRouter {
               ? state.extra as PurchaseInvoiceDetails
               : null,
         ),
+      ),
+
+      // ─── Inventory (المخازن والمنتجات) ─────────────────────
+      // المسارات الثابتة قبل `:id`.
+      GoRoute(
+        path: warehouses,
+        builder: (context, state) => const WarehousesScreen(),
+      ),
+      GoRoute(
+        path: warehouseDetails,
+        redirect: (context, state) =>
+            _idParam(state) == null ? warehouses : null,
+        builder: (context, state) {
+          final extra = state.extra;
+          return WarehouseDetailsScreen(
+            warehouseId: _idParam(state)!,
+            summary: extra is WarehouseSummary ? extra : null,
+            warehouse: extra is Warehouse ? extra : null,
+          );
+        },
+      ),
+      GoRoute(
+        path: inventory,
+        builder: (context, state) => InventoryScreen(
+          warehouseId: int.tryParse(
+            state.uri.queryParameters['warehouseId'] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: stockAlerts,
+        builder: (context, state) => const StockAlertsScreen(),
+      ),
+      GoRoute(
+        path: products,
+        builder: (context, state) => ProductsScreen(
+          categoryId: int.tryParse(
+            state.uri.queryParameters['categoryId'] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: productCreate,
+        builder: (context, state) => const ProductFormScreen(),
+      ),
+      GoRoute(
+        path: productDetails,
+        redirect: (context, state) =>
+            _idParam(state) == null ? products : null,
+        builder: (context, state) => ProductDetailsScreen(
+          productId: _idParam(state)!,
+          initial: state.extra is Product ? state.extra as Product : null,
+        ),
+      ),
+      GoRoute(
+        path: productEdit,
+        redirect: (context, state) =>
+            _idParam(state) == null ? products : null,
+        builder: (context, state) => ProductFormScreen(
+          productId: _idParam(state)!,
+          initial: state.extra is Product ? state.extra as Product : null,
+        ),
+      ),
+      GoRoute(
+        path: categories,
+        builder: (context, state) => const CategoriesScreen(),
       ),
 
       // ─── App users ─────────────────────────────────────────

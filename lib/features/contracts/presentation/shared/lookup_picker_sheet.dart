@@ -129,7 +129,16 @@ class _LookupPickerViewState extends State<_LookupPickerView> {
         child: BlocBuilder<ContractLookupsBloc, ContractLookupsState>(
           builder: (context, state) {
             final bloc = context.read<ContractLookupsBloc>();
-            final all = state.data?.of(widget.type) ?? const <Lookup>[];
+            // المخزن الموقوف بيتشال من الاختيارات، إلا لو هو المختار
+            // حالياً (تعديل عقد أو فاتورة قديمة).
+            final all = (state.data?.of(widget.type) ?? const <Lookup>[])
+                .where(
+                  (o) =>
+                      o is! LookupItem ||
+                      o.isActive ||
+                      o.id == widget.selectedId,
+                )
+                .toList();
             final query = _query.trim().toLowerCase();
             final options = query.isEmpty
                 ? all

@@ -25,11 +25,15 @@ class PurchaseInvoiceFormView extends StatefulWidget {
     required this.isDirect,
     this.initial,
     this.supplier,
+    this.productId,
   });
 
   final bool isDirect;
   final PurchaseInvoiceDetails? initial;
   final LookupItem? supplier;
+
+  /// منتج أول صنف في فاتورة مخزنية جديدة.
+  final int? productId;
 
   @override
   State<PurchaseInvoiceFormView> createState() =>
@@ -44,6 +48,7 @@ class _PurchaseInvoiceFormViewState extends State<PurchaseInvoiceFormView> {
         isAdmin: getIt<PermissionsService>().canAssignPurchaseRepresentative,
         initial: widget.initial,
         supplierId: widget.supplier?.id,
+        productId: widget.productId,
         // من الرابط بس (من غير `extra`) الاسم فاضي لحد ما القايمة تتحمّل.
         supplierName: (widget.supplier?.name.isEmpty ?? true)
             ? null

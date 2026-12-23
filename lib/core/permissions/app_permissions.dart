@@ -31,6 +31,12 @@ abstract final class AppPermissions {
   static const String purchaseInvoicesFullAccess =
       'PurchaseInvoices.FullAccess';
 
+  // ─── المخازن والمنتجات ────────────────────────────────────
+  static const String warehousesView = 'Warehouses.View';
+  static const String warehousesFullAccess = 'Warehouses.FullAccess';
+  static const String productsView = 'Products.View';
+  static const String productsFullAccess = 'Products.FullAccess';
+
   // ─── المناديب والمستخدمين ─────────────────────────────────
   /// إدارة المناديب وحسابات الدخول (Admin و GeneralManager بس).
   static const String userManagement = 'UserManagement';

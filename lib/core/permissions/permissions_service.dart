@@ -190,6 +190,31 @@ class PermissionsService {
   /// بيتجاهل `representativeId` لو اتبعت.
   bool get canAssignPurchaseRepresentative => !isRepresentative;
 
+  // ─── اختصارات موديول المخازن والمنتجات ────────────────────
+  // كل الأدوار عندها الموديول. المندوب: المخازن والجرد متفلترين على
+  // نشاطه، والمنتجات والتصنيفات مش متفلترة.
+
+  /// ملخص المخازن وتفاصيلها والجرد والتنبيهات.
+  bool get canViewWarehouses =>
+      has(AppPermissions.warehousesView) || has(AppPermissions.warehousesFullAccess);
+
+  /// إضافة/تعديل/حذف مخزن. المندوب السيرفر بيرجعله 403 حتى لو معاه
+  /// الصلاحية، فبتتخفي عنه.
+  bool get canManageWarehouses =>
+      has(AppPermissions.warehousesFullAccess) && !isRepresentative;
+
+  /// أرقام المندوب في المخازن: المشتريات والمبيعات والربح نشاطه هو، بس
+  /// المتاح والقيمة أرقام المخزن كله — فـ "المشتريات = المبيعات + المتاح"
+  /// مش لازم تتحقق، ونسبة البيع (progress) مبتتعرضش له.
+  bool get isInventoryScopedToRepresentative => isRepresentative;
+
+  /// قائمة المنتجات وتفاصيلها والتصنيفات.
+  bool get canViewProducts =>
+      has(AppPermissions.productsView) || canManageProducts;
+
+  /// إضافة/تعديل/حذف منتج أو تصنيف.
+  bool get canManageProducts => has(AppPermissions.productsFullAccess);
+
   /// الفصل المالي: المندوب بياخد 403.
   bool get canViewFinancialSeparation => canViewTreasury && !isRepresentative;
 

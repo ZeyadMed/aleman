@@ -23,6 +23,7 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
     super.key,
     this.isDirect = false,
     this.supplier,
+    this.productId,
     this.invoiceId,
     this.initial,
   });
@@ -31,6 +32,10 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
 
   /// المورد المتحدد مسبقاً (من كشف المورد).
   final LookupItem? supplier;
+
+  /// المنتج المتحدد في أول صنف (من "طلب شراء" في تنبيهات المخزون) —
+  /// للفاتورة المخزنية الجديدة بس.
+  final int? productId;
   final int? invoiceId;
   final PurchaseInvoiceDetails? initial;
 
@@ -100,10 +105,12 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
     if (details != null && !details.isEditable) {
       return PurchaseInvoiceNotEditableView(invoice: details);
     }
+    final direct = details?.isDirect ?? isDirect;
     return PurchaseInvoiceFormView(
-      isDirect: details?.isDirect ?? isDirect,
+      isDirect: direct,
       initial: details,
       supplier: supplier,
+      productId: direct || details != null ? null : productId,
     );
   }
 }

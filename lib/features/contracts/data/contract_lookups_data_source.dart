@@ -44,14 +44,48 @@ class ContractLookupsDataSourceImpl implements ContractLookupsDataSource {
   Future<Either<Failure, List<LookupItem>>> products({bool refresh = false}) =>
       _items(LookupType.products, Endpoints.productsLookup, refresh: refresh);
 
+  /// ⚠️ `warehouses/lookup` فيها الموقوفة ومن غير `isActive`، فبتتقارن
+  /// بـ `GET warehouses` وبيتعلّم على الموقوف (`isActive: false`) عشان
+  /// يتشال من اختيارات الإضافة. لو `GET warehouses` فشل (صلاحية مثلاً)
+  /// القايمة بترجع زي ما هي. للمندوب `GET warehouses` متفلتر على نشاطه، فالـ
+  /// موقوف اللي ملوش فيه حركة بيفضل ظاهر.
   @override
   Future<Either<Failure, List<LookupItem>>> warehouses({
     bool refresh = false,
   }) =>
-      _items(
+      _cached(
         LookupType.warehouses,
-        Endpoints.warehousesLookup,
         refresh: refresh,
+        request: () async {
+          final (lookup, all) = await (
+            genericDataSource.fetchData<LookupItem>(
+              endpoint: Endpoints.warehousesLookup,
+              fromJson: (json) => LookupItem.fromJson(_asMap(json)),
+            ),
+            genericDataSource.sendRaw<Set<int>>(
+              method: HttpMethod.get,
+              endpoint: Endpoints.warehouses,
+              parse: (body) => {
+                for (final w in AppJson.list(
+                  body['data'] is List ? body['data'] : const [],
+                  (json) => json,
+                ))
+                  if (AppJson.toBool(w['isActive']) == false)
+                    AppJson.toInt(w['id']) ?? 0,
+              },
+            ),
+          ).wait;
+          final inactive = all.fold((_) => const <int>{}, (ids) => ids);
+          return lookup.fold(
+            (failure) => Left(failure),
+            (list) => Right([
+              for (final item in list)
+                inactive.contains(item.id)
+                    ? item.copyWith(isActive: false)
+                    : item,
+            ]),
+          );
+        },
       );
 
   @override
