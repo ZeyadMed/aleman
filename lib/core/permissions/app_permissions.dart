@@ -22,6 +22,7 @@ abstract final class AppPermissions {
 
   // ─── الحسابات الفرعية والمساهمين والموردين ────────────────
   static const String subAccountsFullAccess = 'SubAccounts.FullAccess';
+  static const String shareholdersView = 'Shareholders.View';
   static const String shareholdersFullAccess = 'Shareholders.FullAccess';
   static const String suppliersView = 'Suppliers.View';
   static const String suppliersFullAccess = 'Suppliers.FullAccess';

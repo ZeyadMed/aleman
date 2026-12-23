@@ -116,6 +116,12 @@ class AppDrawerItem {
             route: AppRouter.monthlyProfits,
           ),
         ],
+        if (p.canViewShareholders)
+          const AppDrawerItem(
+            icon: Icons.groups_outlined,
+            labelKey: 'drawer.shareholders',
+            route: AppRouter.shareholders,
+          ),
         if (p.canViewSuppliers)
           const AppDrawerItem(
             icon: Icons.local_shipping_outlined,

@@ -80,6 +80,7 @@ abstract interface class Endpoints {
   static const String treasuriesLookup = '/api/dashboard/treasuries/lookup';
   static const String representativesLookup =
       '/api/dashboard/representatives/lookup';
+
   /// `[{ id, name }]` — ⚠️ `name` مش `fullName`. محتاجة `Suppliers.View`.
   static const String suppliersLookup = '/api/dashboard/suppliers/lookup';
 
@@ -183,7 +184,8 @@ abstract interface class Endpoints {
   /// البحث عن طرف السند — 20 نتيجة بالكتير لكل نوع.
   static const String voucherParties = '/api/dashboard/vouchers/parties';
 
-  /// تصنيفات رأس المال (paginated + `search`) — لسند المساهم.
+  /// تصنيفات رأس المال (paginated + `search`) — لسند المساهم، و`POST`
+  /// إضافة تصنيف من موديول المساهمين.
   static const String capitalClassifications =
       '/api/dashboard/shareholders/capital-classifications';
 
@@ -282,4 +284,78 @@ abstract interface class Endpoints {
 
   /// `GET` تفاصيل، و`PUT` تعديل، و`DELETE` حذف (المنتجات بتفضل من غير تصنيف).
   static String category(int id) => '/api/dashboard/categories/$id';
+
+  // ─── Dashboard · Shareholders (المساهمين والأرباح) ──────────
+  // Admin و GeneralManager بس. Endpoints الصيانة (`sync-accrued-profit`،
+  // `backfill-capital-vouchers`، `company-balance/consolidate-historical`،
+  // `company-balance/reconcile-historical`) متتعملش في التطبيق.
+
+  /// `GET` الليستة (paginated + `search`، وصف الشركة `id = 0` أول عنصر في
+  /// الصفحة الأولى)، و`POST` إضافة مساهم.
+  static const String shareholders = '/api/dashboard/shareholders';
+
+  /// `GET` تفاصيل (404 لـ `id = 0`)، و`PUT` تعديل، و`DELETE` حذف.
+  static String shareholder(int id) => '/api/dashboard/shareholders/$id';
+
+  static const String shareholdersSummary =
+      '/api/dashboard/shareholders/summary';
+
+  /// الخزن النشطة من غير خزن الأرباح — لكل اختيار خزنة في الموديول.
+  static const String shareholdersTreasuriesLookup =
+      '/api/dashboard/shareholders/treasuries-lookup';
+
+  /// `GET` حركات رأس المال (paginated + `classificationId`)، و`POST`
+  /// إيداع/سحب.
+  static String shareholderCapitalTransactions(int id) =>
+      '/api/dashboard/shareholders/$id/capital-transactions';
+
+  /// `PUT` تعديل إيداع/سحب، و`DELETE` حذفه (مش للرسملة).
+  static String shareholderCapitalTransaction(int id, int transactionId) =>
+      '/api/dashboard/shareholders/$id/capital-transactions/$transactionId';
+
+  static String shareholderCapitalizeProfit(int id) =>
+      '/api/dashboard/shareholders/$id/capitalize-profit';
+
+  /// كشف حساب مساهم (`fromDate` / `toDate` / `transactionType` /
+  /// `classificationId`).
+  static String shareholderStatement(int id) =>
+      '/api/dashboard/shareholders/$id/statement';
+
+  static const String shareholdersCapitalizeAll =
+      '/api/dashboard/shareholders/capitalize-all-profits';
+
+  /// `POST` تنفيذ تسوية الأرباح.
+  static const String profitSettlement =
+      '/api/dashboard/shareholders/profit-settlement';
+
+  /// `search` بيأثر على `lines` بس، مش على الإجماليات.
+  static const String profitSettlementPreview =
+      '/api/dashboard/shareholders/profit-settlement/preview';
+
+  /// سجل التسويات (paginated + `search`).
+  static const String profitSettlements =
+      '/api/dashboard/shareholders/profit-settlements';
+
+  static String profitSettlementDetails(int id) =>
+      '/api/dashboard/shareholders/profit-settlements/$id';
+
+  /// ⚠️ من غير `shareholders/`.
+  static const String companyProfitStatement =
+      '/api/dashboard/company-profit-statement';
+
+  /// `POST` إيداع/سحب على رصيد الشركة.
+  static const String companyBalanceTransactions =
+      '/api/dashboard/shareholders/company-balance/transactions';
+
+  /// `PUT` تعديل، و`DELETE` حذف — لازم معاهم `?source=`.
+  static String companyBalanceTransaction(int transactionId) =>
+      '/api/dashboard/shareholders/company-balance/transactions/$transactionId';
+
+  /// `GET` تصنيف، و`PUT` تعديل، و`DELETE` حذف.
+  static String capitalClassification(int id) =>
+      '/api/dashboard/shareholders/capital-classifications/$id';
+
+  /// كشف حساب تصنيف (`fromDate` / `toDate`).
+  static String capitalClassificationStatement(int id) =>
+      '/api/dashboard/shareholders/capital-classifications/$id/statement';
 }

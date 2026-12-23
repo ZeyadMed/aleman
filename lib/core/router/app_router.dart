@@ -56,6 +56,18 @@ import 'package:aleman/features/inventory/presentation/screens/products/presenta
 import 'package:aleman/features/inventory/presentation/screens/stock_alerts/presentation/screen/stock_alerts_screen.dart';
 import 'package:aleman/features/inventory/presentation/screens/warehouse_details/presentation/screen/warehouse_details_screen.dart';
 import 'package:aleman/features/inventory/presentation/screens/warehouses/presentation/screen/warehouses_screen.dart';
+import 'package:aleman/features/shareholders/models/profit_settlement_model.dart';
+import 'package:aleman/features/shareholders/models/shareholder_model.dart';
+import 'package:aleman/features/shareholders/presentation/screens/classification_statement/presentation/screen/classification_statement_screen.dart';
+import 'package:aleman/features/shareholders/presentation/screens/classifications/presentation/screen/classifications_screen.dart';
+import 'package:aleman/features/shareholders/presentation/screens/company_statement/presentation/screen/company_statement_screen.dart';
+import 'package:aleman/features/shareholders/presentation/screens/profit_distribution/presentation/screen/profit_distribution_screen.dart';
+import 'package:aleman/features/shareholders/presentation/screens/settlement_details/presentation/screen/capitalization_result_screen.dart';
+import 'package:aleman/features/shareholders/presentation/screens/settlement_details/presentation/screen/settlement_details_screen.dart';
+import 'package:aleman/features/shareholders/presentation/screens/settlements/presentation/screen/settlements_screen.dart';
+import 'package:aleman/features/shareholders/presentation/screens/shareholder_details/presentation/screen/shareholder_details_screen.dart';
+import 'package:aleman/features/shareholders/presentation/screens/shareholder_form/presentation/screen/shareholder_form_screen.dart';
+import 'package:aleman/features/shareholders/presentation/screens/shareholders_list/presentation/screen/shareholders_list_screen.dart';
 import 'package:aleman/main.dart';
 import 'package:go_router/go_router.dart';
 
@@ -263,6 +275,49 @@ abstract class AppRouter {
 
   /// ابعت `Product` في `extra` — الفورم بيتملي منه، ومن غيره بيحمّله الأول.
   static String productEditPath(int id) => '/products/$id/edit';
+
+  // ─── Shareholders (المساهمين والأرباح) ───────────────────────
+  // Admin و GeneralManager بس (`Shareholders.View`).
+  static const String shareholders = '/shareholders';
+  static const String shareholderCreate = '/shareholders/new';
+
+  /// معاينة توزيع الأرباح، والتسوية، ورسملة الكل.
+  static const String profitDistribution = '/shareholders/profit-distribution';
+
+  /// سجل التسويات.
+  static const String profitSettlements = '/shareholders/settlements';
+  static const String profitSettlementDetails = '/shareholders/settlements/:id';
+
+  /// نتيجة "إضافة الكل لرأس المال" — ابعت `ProfitSettlement` في `extra`.
+  static const String capitalizationResult =
+      '/shareholders/capitalization-result';
+
+  /// كشف أرباح الشركة.
+  static const String companyProfitStatement = '/shareholders/company';
+
+  /// تصنيفات رأس المال.
+  static const String capitalClassifications = '/shareholders/classifications';
+  static const String capitalClassificationStatement =
+      '/shareholders/classifications/:id';
+
+  static const String shareholderDetails = '/shareholders/:id';
+  static const String shareholderEdit = '/shareholders/:id/edit';
+
+  /// ابعت `Shareholder` في `extra` عشان البيانات تظهر على طول.
+  /// ⚠️ الشركة (`id = 0`) ملهاش تفاصيل — افتح [companyProfitStatement].
+  static String shareholderDetailsPath(int id) => '/shareholders/$id';
+
+  /// ابعت `Shareholder` في `extra` — الفورم بيتملي منه، ومن غيره بيحمّله.
+  static String shareholderEditPath(int id) => '/shareholders/$id/edit';
+
+  /// [justRan] = جاية من تنفيذ التسوية (بيظهر شريط النجاح). ابعت
+  /// `ProfitSettlement` في `extra` عشان متتحمّلش تاني.
+  static String profitSettlementPath(int id, {bool justRan = false}) =>
+      _withQuery('/shareholders/settlements/$id', {if (justRan) 'done': '1'});
+
+  /// ابعت `CapitalClassification` في `extra` عشان الاسم يظهر على طول.
+  static String capitalClassificationStatementPath(int id) =>
+      '/shareholders/classifications/$id';
 
   // ─── App users (المستخدمين) ──────────────────────────────────
   static const String appUsers = '/app-users';
@@ -663,6 +718,89 @@ abstract class AppRouter {
         path: appUserEdit,
         builder: (context, state) =>
             AppUserFormScreen(userId: state.pathParameters['id']),
+      ),
+
+      // ─── Shareholders (المسارات الثابتة قبل :id) ──────────────
+      GoRoute(
+        path: shareholders,
+        builder: (context, state) => const ShareholdersListScreen(),
+      ),
+      GoRoute(
+        path: shareholderCreate,
+        builder: (context, state) => const ShareholderFormScreen(),
+      ),
+      GoRoute(
+        path: profitDistribution,
+        builder: (context, state) => const ProfitDistributionScreen(),
+      ),
+      GoRoute(
+        path: profitSettlements,
+        builder: (context, state) => const SettlementsScreen(),
+      ),
+      GoRoute(
+        path: profitSettlementDetails,
+        redirect: (context, state) =>
+            _idParam(state) == null ? profitSettlements : null,
+        builder: (context, state) => SettlementDetailsScreen(
+          settlementId: _idParam(state)!,
+          initial: state.extra is ProfitSettlement
+              ? state.extra as ProfitSettlement
+              : null,
+          justRan: state.uri.queryParameters['done'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: capitalizationResult,
+        builder: (context, state) => CapitalizationResultScreen(
+          result: state.extra is ProfitSettlement
+              ? state.extra as ProfitSettlement
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: companyProfitStatement,
+        builder: (context, state) => const CompanyStatementScreen(),
+      ),
+      GoRoute(
+        path: capitalClassifications,
+        builder: (context, state) => const ClassificationsScreen(),
+      ),
+      GoRoute(
+        path: capitalClassificationStatement,
+        redirect: (context, state) =>
+            _idParam(state) == null ? capitalClassifications : null,
+        builder: (context, state) =>
+            ClassificationStatementScreen(classificationId: _idParam(state)!),
+      ),
+      GoRoute(
+        path: shareholderDetails,
+        // الشركة (id = 0) ملهاش تفاصيل — بتروح لكشفها.
+        redirect: (context, state) => switch (_idParam(state)) {
+          null => shareholders,
+          Shareholder.companyId => companyProfitStatement,
+          _ => null,
+        },
+        builder: (context, state) => ShareholderDetailsScreen(
+          shareholderId: _idParam(state)!,
+          initial: state.extra is Shareholder
+              ? state.extra as Shareholder
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: shareholderEdit,
+        redirect: (context, state) {
+          final id = _idParam(state);
+          return id == null || id == Shareholder.companyId
+              ? shareholders
+              : null;
+        },
+        builder: (context, state) => ShareholderFormScreen(
+          shareholderId: _idParam(state)!,
+          initial: state.extra is Shareholder
+              ? state.extra as Shareholder
+              : null,
+        ),
       ),
     ],
   );

@@ -246,21 +246,40 @@ class VoucherParty extends Equatable {
   List<Object?> get props => [type, typeAr, id, name, phone];
 }
 
-/// تصنيف رأس مال (لسند المساهم).
+/// تصنيف رأس مال (لسند المساهم، ولعمليات رأس المال في موديول المساهمين).
+///
+/// [notes] و[createdAt] و[transactionsCount] بيرجعوا في
+/// `shareholders/capital-classifications` بس.
 class CapitalClassification extends Equatable {
   final int id;
   final String name;
+  final String? notes;
+  final DateTime? createdAt;
 
-  const CapitalClassification({required this.id, required this.name});
+  /// عدد العمليات المربوطة بيه — لو أكبر من 0 مينفعش يتحذف.
+  final int transactionsCount;
+
+  const CapitalClassification({
+    required this.id,
+    required this.name,
+    this.notes,
+    this.createdAt,
+    this.transactionsCount = 0,
+  });
 
   factory CapitalClassification.fromJson(Map<String, dynamic> json) =>
       CapitalClassification(
         id: AppJson.toInt(json['id']) ?? 0,
         name: AppJson.string(json['name']) ?? '',
+        notes: AppJson.string(json['notes']),
+        createdAt: AppFormat.parseDate(json['createdAt']),
+        transactionsCount: AppJson.toInt(json['transactionsCount']) ?? 0,
       );
 
+  bool get canDelete => transactionsCount == 0;
+
   @override
-  List<Object?> get props => [id, name];
+  List<Object?> get props => [id, name, notes, createdAt, transactionsCount];
 }
 
 /// فلاتر ليستة السندات.

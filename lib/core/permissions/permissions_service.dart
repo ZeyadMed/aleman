@@ -162,6 +162,19 @@ class PermissionsService {
 
   bool get canManageShareholders => has(AppPermissions.shareholdersFullAccess);
 
+  // ─── اختصارات موديول المساهمين والأرباح ───────────────────
+  // الموديول كله للـ Admin و GeneralManager بس، ومخفي لباقي الأدوار.
+
+  bool get isGeneralManager => _role == AppRoles.generalManager;
+
+  /// قائمة المساهمين وتفاصيلهم، والتسويات، وكشف الشركة، والتصنيفات.
+  bool get canViewShareholders =>
+      (has(AppPermissions.shareholdersView) || canManageShareholders) &&
+      (isAdmin || isGeneralManager);
+
+  /// أي تعديل جوه الموديول (إضافة، إيداع/سحب، رسملة، تسوية، تصنيفات).
+  bool get canEditShareholders => canViewShareholders && canManageShareholders;
+
   // ─── اختصارات موديول الموردين وفواتير الشراء ──────────────
   // كل الأدوار عندها الموديول. الفرق إن المندوب بيشوف حسابه هو بس مع
   // المورد، وفواتيره هو بس (السيرفر بيفلتر).

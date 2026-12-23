@@ -41,9 +41,14 @@ class AppColors {
   static const Color warningLight = Color(0xffFAEEDA);
   static const Color error = Color(0xffA32D2D);
   static const Color errorLight = Color(0xffFCEBEB);
+
   /// مستوى "حرج" في تنبيهات المخزون (بين الأحمر والأصفر).
   static const Color orange = Color(0xffC2410C);
   static const Color orangeLight = Color(0xffFFEDD5);
+
+  /// رسملة الأرباح في موديول المساهمين.
+  static const Color violet = Color(0xff6D28D9);
+  static const Color violetLight = Color(0xffEDE9FE);
   static const Color info = Color(0xff0C447C);
   static const Color infoLight = Color(0xffE6F1FB);
 

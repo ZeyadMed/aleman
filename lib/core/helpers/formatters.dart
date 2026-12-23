@@ -65,6 +65,11 @@ abstract final class AppFormat {
   static String date(DateTime? value) =>
       value == null ? '-' : _date.format(value);
 
+  /// الشهر والسنة: `ديسمبر 2026` — لعناوين الحركات المجمّعة بالشهر.
+  static String monthYear(DateTime? value) => value == null
+      ? '-'
+      : '${'common.month_${value.month}'.tr()} ${value.year}';
+
   static String dateTime(DateTime? value) =>
       value == null ? '-' : _dateTime.format(value);
 
