@@ -196,6 +196,39 @@ abstract interface class Endpoints {
   static const String revenues = '/api/dashboard/revenues';
   static String revenue(int id) => '/api/dashboard/revenues/$id';
 
+  // ─── Dashboard · Sub-accounts (الحسابات الفرعية) ────────────
+  /// `GET` الليستة (paginated + `search` / `representativeId` / `sort`)،
+  /// و`POST` إضافة.
+  static const String subAccounts = '/api/dashboard/sub-accounts';
+
+  /// `GET` حساب، و`PUT` تعديل، و`DELETE` حذف.
+  static String subAccount(int id) => '/api/dashboard/sub-accounts/$id';
+
+  /// كشف الحساب — الـ pagination على السندات بس.
+  static String subAccountStatement(int id) =>
+      '/api/dashboard/sub-accounts/$id/statement';
+
+  /// `POST` سند جديد على الحساب ([id] = id الحساب).
+  static String subAccountVouchersOf(int id) =>
+      '/api/dashboard/sub-accounts/$id/vouchers';
+
+  /// `GET` كل السندات (`search` / `type` / `subAccountId`).
+  static const String subAccountVouchers =
+      '/api/dashboard/sub-accounts/vouchers';
+
+  /// `PUT` / `DELETE` سند ([id] = id السند).
+  static String subAccountVoucher(int id) =>
+      '/api/dashboard/sub-accounts/vouchers/$id';
+
+  /// `GET` الليستة (`fromSubAccountId` / `toSubAccountId` / `from` / `to`)،
+  /// و`POST` إضافة.
+  static const String subAccountTransfers =
+      '/api/dashboard/sub-accounts/transfers';
+
+  /// `PUT` / `DELETE` تحويل.
+  static String subAccountTransfer(int id) =>
+      '/api/dashboard/sub-accounts/transfers/$id';
+
   // ─── Dashboard · Suppliers (الموردين) ───────────────────────
   /// `GET` الليستة (`search` + `{summary, items: {صفحة}}`)، و`POST` إضافة.
   static const String suppliers = '/api/dashboard/suppliers';

@@ -116,6 +116,12 @@ class AppDrawerItem {
             route: AppRouter.monthlyProfits,
           ),
         ],
+        if (p.canViewSubAccounts)
+          const AppDrawerItem(
+            icon: Icons.account_tree_outlined,
+            labelKey: 'drawer.sub_accounts',
+            route: AppRouter.subAccounts,
+          ),
         if (p.canViewShareholders)
           const AppDrawerItem(
             icon: Icons.groups_outlined,

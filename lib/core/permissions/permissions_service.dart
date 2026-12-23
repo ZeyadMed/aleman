@@ -158,7 +158,19 @@ class PermissionsService {
   /// السندات والمصروفات والإيرادات (كل الأدوار ما عدا المشرف).
   bool get canManageVouchers => has(AppPermissions.vouchersFullAccess);
 
+  // ─── اختصارات موديول الحسابات الفرعية ─────────────────────
+  // Admin و GeneralManager و Representative. المندوب بيشوف حساباته هو بس
+  // (السيرفر بيفلتر)، ومبيقدرش يختار أو يغيّر المالك.
+
+  /// الليستة والكشف وكل السندات والتحويلات.
+  bool get canViewSubAccounts =>
+      has(AppPermissions.subAccountsView) || canManageSubAccounts;
+
+  /// أي إضافة أو تعديل أو حذف (حساب، سند، تحويل).
   bool get canManageSubAccounts => has(AppPermissions.subAccountsFullAccess);
+
+  /// اختيار المالك في الفورم وفلتر المالك في الليستة.
+  bool get canAssignSubAccountOwner => !isRepresentative;
 
   bool get canManageShareholders => has(AppPermissions.shareholdersFullAccess);
 

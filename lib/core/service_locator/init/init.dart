@@ -9,6 +9,7 @@ import '../inventory_service_locator/inventory_service_locator.dart';
 import '../representatives_service_locator/representatives_service_locator.dart';
 import '../service_locator.dart';
 import '../shareholders_service_locator/shareholders_service_locator.dart';
+import '../sub_accounts_service_locator/sub_accounts_service_locator.dart';
 import '../suppliers_service_locator/suppliers_service_locator.dart';
 import '../theme_service_locator/theme_service_locator.dart';
 import '../treasury_service_locator/treasury_service_locator.dart';
@@ -27,6 +28,7 @@ abstract interface class DI {
     await AppUsersServiceLocator.execute(getIt: getIt);
     await TreasuryServiceLocator.execute(getIt: getIt);
     await SuppliersServiceLocator.execute(getIt: getIt);
+    await SubAccountsServiceLocator.execute(getIt: getIt);
     await InventoryServiceLocator.execute(getIt: getIt);
     await ShareholdersServiceLocator.execute(getIt: getIt);
   }

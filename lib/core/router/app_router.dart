@@ -41,6 +41,12 @@ import 'package:aleman/features/treasury/models/finance_entry_model.dart';
 import 'package:aleman/features/splash/splash_screen.dart';
 import 'package:aleman/features/contracts/models/lookup_models.dart';
 import 'package:aleman/features/suppliers/models/purchase_invoice_model.dart';
+import 'package:aleman/features/sub_accounts/models/sub_account_model.dart';
+import 'package:aleman/features/sub_accounts/models/sub_account_transfer_model.dart';
+import 'package:aleman/features/sub_accounts/presentation/screens/sub_account_statement/presentation/screen/sub_account_statement_screen.dart';
+import 'package:aleman/features/sub_accounts/presentation/screens/sub_account_transfers/presentation/screen/sub_account_transfers_screen.dart';
+import 'package:aleman/features/sub_accounts/presentation/screens/sub_account_vouchers/presentation/screen/sub_account_vouchers_screen.dart';
+import 'package:aleman/features/sub_accounts/presentation/screens/sub_accounts_list/presentation/screen/sub_accounts_list_screen.dart';
 import 'package:aleman/features/suppliers/presentation/screens/purchase_invoice_details/presentation/screen/purchase_invoice_details_screen.dart';
 import 'package:aleman/features/suppliers/presentation/screens/purchase_invoice_form/presentation/screen/purchase_invoice_form_screen.dart';
 import 'package:aleman/features/suppliers/presentation/screens/purchase_invoices_list/presentation/screen/purchase_invoices_list_screen.dart';
@@ -241,6 +247,18 @@ abstract class AppRouter {
   /// ابعت `PurchaseInvoiceDetails` في `extra` — الفورم بيتملي منها، ومن
   /// غيرها بيحمّلها الأول.
   static String purchaseInvoiceEditPath(int id) => '/purchase-invoices/$id/edit';
+
+  // ─── Sub-accounts (الحسابات الفرعية) ─────────────────────────
+  static const String subAccounts = '/sub-accounts';
+  static const String subAccountVouchers = '/sub-accounts/vouchers';
+
+  /// ابعت `SubAccountTransfersFilter` في `extra` عشان الليستة تتفتح
+  /// متفلترة (من كشف حساب مثلاً).
+  static const String subAccountTransfers = '/sub-accounts/transfers';
+  static const String subAccountStatement = '/sub-accounts/:id';
+
+  /// كشف الحساب. ابعت `SubAccount` في `extra` عشان الـ Header يظهر على طول.
+  static String subAccountStatementPath(int id) => '/sub-accounts/$id';
 
   // ─── Inventory (المخازن والمنتجات) ───────────────────────────
   /// ملخص المخازن — الشاشة الرئيسية للموديول.
@@ -577,6 +595,36 @@ abstract class AppRouter {
       GoRoute(
         path: financialSeparation,
         builder: (context, state) => const FinancialSeparationScreen(),
+      ),
+
+      // ─── Sub-accounts ──────────────────────────────────────
+      // المسارات الثابتة قبل `:id`.
+      GoRoute(
+        path: subAccounts,
+        builder: (context, state) => const SubAccountsListScreen(),
+      ),
+      GoRoute(
+        path: subAccountVouchers,
+        builder: (context, state) => const SubAccountVouchersScreen(),
+      ),
+      GoRoute(
+        path: subAccountTransfers,
+        builder: (context, state) => SubAccountTransfersScreen(
+          initialFilter: state.extra is SubAccountTransfersFilter
+              ? state.extra as SubAccountTransfersFilter
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: subAccountStatement,
+        redirect: (context, state) =>
+            _idParam(state) == null ? subAccounts : null,
+        builder: (context, state) => SubAccountStatementScreen(
+          subAccountId: _idParam(state)!,
+          initial: state.extra is SubAccount
+              ? state.extra as SubAccount
+              : null,
+        ),
       ),
 
       // ─── Suppliers & purchase invoices ─────────────────────
