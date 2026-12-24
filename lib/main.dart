@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+
 import 'package:aleman/core/bloc/theme_bloc/theme_bloc.dart';
 import 'package:aleman/core/internet_connection/internet_connection_state.dart';
 import 'package:aleman/core/internet_connection/internet_connection_cubit.dart';
@@ -6,6 +7,7 @@ import 'package:aleman/core/internet_connection/offline_screen.dart';
 import 'package:aleman/core/local_storage/local_storage.dart';
 import 'package:aleman/core/router/app_router.dart';
 import 'package:aleman/core/service_locator/init/init.dart';
+import 'package:aleman/core/theme/app_colors_scope.dart';
 import 'package:aleman/core/theme/app_theme.dart';
 import 'package:aleman/core/widgets/common_widget/impersonation_banner.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -13,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
@@ -21,6 +24,7 @@ Future<void> setupServiceLocator() async {
   await HiveServiceImpl.init();
   await DI.execute();
 }
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
@@ -44,7 +48,6 @@ void main() async {
     ),
   );
 }
-
 
 class AlemanApp extends StatelessWidget {
   const AlemanApp({super.key});
@@ -72,6 +75,8 @@ class AlemanApp extends StatelessWidget {
                     theme: AppTheme.light,
                     darkTheme: AppTheme.dark,
                     themeMode: themeState.themeMode,
+                    // الألوان بتتقلب مرة واحدة (AppColorsScope)، فمن غير انيميشن.
+                    themeAnimationDuration: Duration.zero,
                     scaffoldMessengerKey: scaffoldMessengerKey,
                     routerConfig: appRouter,
                     localizationsDelegates: context.localizationDelegates,
@@ -80,15 +85,17 @@ class AlemanApp extends StatelessWidget {
                     builder: (context, child) {
                       final media = MediaQuery.of(context)
                           .copyWith(textScaler: TextScaler.noScaling);
-                      return MediaQuery(
-                        data: media,
-                        child: Directionality(
-                          textDirection: ui.TextDirection.rtl,
-                          child: offline
-                              ? const OfflineScreen()
-                              : ImpersonationBanner(
-                                  child: child ?? const SizedBox.shrink(),
-                                ),
+                      return AppColorsScope(
+                        child: MediaQuery(
+                          data: media,
+                          child: Directionality(
+                            textDirection: ui.TextDirection.rtl,
+                            child: offline
+                                ? const OfflineScreen()
+                                : ImpersonationBanner(
+                                    child: child ?? const SizedBox.shrink(),
+                                  ),
+                          ),
                         ),
                       );
                     },

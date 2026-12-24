@@ -1,38 +1,42 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
+  /// الوضع الحالي — بيتظبط تلقائي من `MaterialApp.builder` في main.dart
+  /// (متغيّرهوش يدوي). الألوان المحايدة تحت بتتقلب حسبه.
+  static bool isDark = false;
+
+  static AppPalette get palette => isDark ? AppPalette.dark : AppPalette.light;
+
   // ─── Main Colors ─────────────────────────────────
-  static const Color mainAppColor = Color(
-    0xff1B5FA8,
-  ); // primary (Indigo/Purple)
+  static Color get mainAppColor => palette.primary; // primary (Indigo/Purple)
   static const Color brandBlue = Color(0xff1B5FA8); // أزرق لوجو الإيمان للتقسيط
   static const Color secondaryColor = Color(0xffF59F00); // Amber secondary
   static const Color accentGreen = Color(0xff3B6D11);
   static const Color accentTeal = Color(0xff0F6E56);
   static const Color accentRed = Color(0xffA32D2D);
-  static const Color accentPurple = Color(0xff1B5FA8);
+  static Color get accentPurple => mainAppColor;
 
   // ─── Light variants ───────────────────────────────
-  static const Color mainLight = Color(0xffEEEDFE);
+  static Color get mainLight => palette.primarySoft;
   static const Color secondaryLight = Color(0xffFFF3CD);
   static const Color greenLight = Color(0xffEAF3DE);
   static const Color tealLight = Color(0xffE1F5EE);
   static const Color redLight = Color(0xffFCEBEB);
-  static const Color purpleLight = Color(0xffEEEDFE);
+  static Color get purpleLight => mainLight;
 
   // ─── Background ───────────────────────────────────
-  static const Color bgPrimary = Color(0xffF8F7F5);
-  static const Color bgSecondary = Color(0xffffffff);
-  static const Color bgTertiary = Color(0xffF1EFE8);
+  static Color get bgPrimary => palette.bgPrimary;
+  static Color get bgSecondary => palette.bgSecondary;
+  static Color get bgTertiary => palette.bgTertiary;
 
   // ─── Text ─────────────────────────────────────────
-  static const Color textPrimary = Color(0xff1A1A18);
-  static const Color textSecondary = Color(0xff5F5E5A);
-  static const Color textHint = Color(0xff888780);
+  static Color get textPrimary => palette.textPrimary;
+  static Color get textSecondary => palette.textSecondary;
+  static Color get textHint => palette.textHint;
 
   // ─── Border ───────────────────────────────────────
-  static const Color border = Color(0xffE0DDD6);
-  static const Color borderDark = Color(0xffC8C4BC);
+  static Color get border => palette.border;
+  static Color get borderDark => palette.borderDark;
 
   // ─── Status ───────────────────────────────────────
   static const Color success = Color(0xff3B6D11);
@@ -65,17 +69,17 @@ class AppColors {
 
   // ─── Legacy aliases (text_styles compatibility) ───
   static const Color semiBlackColor = Color(0xff2D2D2D);
-  static const Color darkTextColor = textPrimary;
+  static Color get darkTextColor => textPrimary;
   static const Color greyColor = Color(0xff6B7280);
   static const Color greyColor4 = Color(0xff9CA3AF);
-  static const Color lightBlueColor2 = Color(0xffB5D4F4);
+  static Color get lightBlueColor2 => palette.highlight;
   static const Color orangeColor = secondaryColor;
   static const Color whiteColor = Color(0xffFFFFFF);
-  static const Color primaryColor = mainAppColor;
+  static Color get primaryColor => mainAppColor;
   static const Color greenColor = success;
   static const Color blackColor = Color(0xff000000);
-  static const Color lightTextColor = textHint;
-  static const Color hintTextColor = textHint;
+  static Color get lightTextColor => textHint;
+  static Color get hintTextColor => textHint;
 
   // ─── Aliases used by feature screens ──────────────
   static const Color amber = secondaryColor;
@@ -83,4 +87,63 @@ class AppColors {
   static const Color teal = accentTeal;
   static const Color tealAccent = accentTeal;
   static const Color green = success;
+}
+
+/// الألوان المحايدة (خلفيات، كروت، نصوص، حدود، اللون الأساسي) للوضعين.
+/// الشاشات متستخدمهاش مباشرة — بتستخدم `AppColors.*` اللي بيختار منها.
+class AppPalette {
+  const AppPalette({
+    required this.primary,
+    required this.primarySoft,
+    required this.bgPrimary,
+    required this.bgSecondary,
+    required this.bgTertiary,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textHint,
+    required this.border,
+    required this.borderDark,
+    required this.highlight,
+  });
+
+  final Color primary;
+  final Color primarySoft;
+  final Color bgPrimary;
+  final Color bgSecondary;
+  final Color bgTertiary;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color textHint;
+  final Color border;
+  final Color borderDark;
+  final Color highlight;
+
+  static const AppPalette light = AppPalette(
+    primary: Color(0xff1B5FA8),
+    primarySoft: Color(0xffEEEDFE),
+    bgPrimary: Color(0xffF8F7F5),
+    bgSecondary: Color(0xffffffff),
+    bgTertiary: Color(0xffF1EFE8),
+    textPrimary: Color(0xff1A1A18),
+    textSecondary: Color(0xff5F5E5A),
+    textHint: Color(0xff888780),
+    border: Color(0xffE0DDD6),
+    borderDark: Color(0xffC8C4BC),
+    highlight: Color(0xffB5D4F4),
+  );
+
+  /// الوضع الغامق: كحلي (navy) بدل الأسود، ونصوص فاتحة.
+  static const AppPalette dark = AppPalette(
+    primary: Color(0xff3D86D8),
+    primarySoft: Color(0xff1E3558),
+    bgPrimary: Color(0xff0F1B2D),
+    bgSecondary: Color(0xff1A2942),
+    bgTertiary: Color(0xff22344F),
+    textPrimary: Color(0xffEEF2F8),
+    textSecondary: Color(0xffB6C0D1),
+    textHint: Color(0xff8494AD),
+    border: Color(0xff2C3F5E),
+    borderDark: Color(0xff3A5078),
+    highlight: Color(0xff27426B),
+  );
 }
